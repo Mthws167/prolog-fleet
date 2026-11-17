@@ -37,6 +37,8 @@ Trechos entre aspas são literais.
 | 12 | "faça o git init e o primeiro commit neste github [...] ainda não precisa compartilhar com outros usuários e deixe privado" | Repositório privado com o commit da entrega; `.gitattributes` para manter LF (scripts dos containers) e permissão de execução nos scripts. |
 | 13 | "Faça uma varredura no projeto e encontre possíveis bugs ou falhas evidentes ou realmente importantes [...] não invente repostas caso não tenha esses bugs ou falhas" | Cada achado foi provado (teste, log da CI do GitHub ou reprodução); 4 problemas reais (seção 4). |
 | 14 | "Sim, corrigir" | Correções da seção 4 e ADR-022, revalidadas com a suíte da API, `docker compose up --wait` e E2E contra o Docker. |
+| 15 | "Rode o projeto localmente via docker e faça a validação/teste E2E do projeto pelo chrome" | Validação manual de todos os fluxos no Chrome contra o Docker; 1 bug encontrado no client (seção 4). |
+| 16 | "Sim, corrigir" | Modal de resolução corrigido; teste reproduzido primeiro no E2E (falhou no build antigo) e revalidado no Chrome. |
 
 ## 3. Princípios que o agente adotou a partir dos pedidos
 
@@ -71,6 +73,7 @@ Estes princípios **não foram ditados pelo candidato**. São a forma como o age
 | Resoluções simultâneas da mesma OS não se enxergavam: OS aberta com todos os itens resolvidos, ou item resolvido duas vezes | Agente, na varredura (pedido 13), com teste que força duas transações | OS bloqueada ao alterar itens (ADR-022); teste de regressão que falha sem o bloqueio |
 | Trocar `APP_ADMIN_PASSWORD` não tinha efeito com o banco já criado, embora o README indicasse o `.env` para trocar credenciais | Agente, na varredura (pedido 13) | A subida sincroniza a senha com o ambiente; validado na stack Docker (senha nova aceita, antiga recusada) |
 | O Dependabot abriu 19 PRs, vários com saltos major, todos com CI vermelha | Agente, na página de Actions do GitHub (pedido 13) | Saltos major de Maven e npm saem dos PRs automáticos; Docker e Actions seguem liberados |
+| Depois de resolver um item com serviço ou produto, o modal do item seguinte herdava a linha anterior escondida: a prévia somava o custo antigo e o envio falhava sem mensagem | Agente, na validação manual no Chrome (pedido 15). O teste de integração (jsdom) não reproduzia; o E2E reordenado falhou no build antigo | Formulário remontado por item (`key`); E2E cobre a sequência e passa 7/7 |
 
 ## 5. Revisão pós-entrega (pedido 7)
 
@@ -92,7 +95,7 @@ O agente rodou todas as suítes e um roteiro exploratório contra a API em execu
 | `mvn verify` (64 unitários + 26 de integração com PostgreSQL real) | 90/90 ✔ — cobertura JaCoCo ≈ 94% instruções / 79% branches |
 | Smoke test HTTP na API rodando (login, listas, detalhe, 401, Swagger, rate limit 429) | ✔ |
 | `npm run lint` (0 avisos), `npm run typecheck`, `npm run build` | ✔ |
-| Vitest (componentes + integração com MSW) | 29/29 ✔ — cobertura ≈ 59% das linhas |
+| Vitest (componentes + integração com MSW) | 30/30 ✔ — cobertura ≈ 59% das linhas |
 | Playwright contra a stack real (desktop + Pixel 7) | 7/7 ✔ |
 | Inspeção visual (desktop e 375px) | ✔ |
 | `docker compose up -d --build` | ✔ db, api e web saudáveis; Playwright 7/7 contra a stack Docker (`:3000`). A primeira tentativa falhou porque a API local ainda ocupava a porta 8080 (seção 4). Após a correção do healthcheck, `docker compose up --build --wait` (o mesmo comando da CI) sobe os três containers saudáveis e o E2E passa 7/7. |

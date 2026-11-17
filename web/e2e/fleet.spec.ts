@@ -106,16 +106,9 @@ test('abre OS, resolve todos os itens (fecha automaticamente) e anexa um PDF', a
   await expect(page.getByRole('heading', { name: /OS #\d+/ })).toBeVisible();
   await expect(page.getByText('2 pendente(s) de 2')).toBeVisible();
 
-  // Item 1: só mão de obra
+  // Item 1: serviço + produto do estoque
   await page.getByRole('button', { name: 'Resolver' }).first().click();
   let dialog = page.getByRole('dialog', { name: 'Resolver item' });
-  await dialog.getByLabel('Custo de mão de obra').fill('50');
-  await dialog.getByRole('button', { name: 'Marcar como resolvido' }).click();
-  await expect(page.getByText('1 pendente(s) de 2')).toBeVisible();
-
-  // Item 2: serviço + produto do estoque
-  await page.getByRole('button', { name: 'Resolver' }).click();
-  dialog = page.getByRole('dialog', { name: 'Resolver item' });
   await dialog.getByRole('button', { name: 'Serviço' }).click();
   await dialog.getByLabel(/^Serviço/).selectOption({ label: 'Troca de óleo' });
   await dialog.getByRole('spinbutton', { name: /^Custo(?! de)/ }).fill('80');
@@ -124,6 +117,19 @@ test('abre OS, resolve todos os itens (fecha automaticamente) e anexa um PDF', a
   await dialog.getByRole('option', { name: /Filtro de óleo/ }).click();
   await dialog.getByLabel('Quantidade').fill('1');
   await dialog.getByLabel('Custo de mão de obra').fill('100');
+  await dialog.getByRole('button', { name: 'Marcar como resolvido' }).click();
+  await expect(page.getByText('1 pendente(s) de 2')).toBeVisible();
+
+  // Item 2, sem recarregar: o formulário abre limpo (antes, o serviço do item 1 reaparecia escondido)
+  await page.getByRole('button', { name: 'Resolver' }).click();
+  dialog = page.getByRole('dialog', { name: 'Resolver item' });
+  await expect(dialog.getByText('Nenhum serviço adicionado.')).toBeVisible();
+  await expect(dialog.getByText('R$ 0,00')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Serviço' }).click();
+  await expect(dialog.getByRole('button', { name: /Remover serviço/ })).toHaveCount(1);
+  await dialog.getByRole('button', { name: 'Remover serviço 1' }).click();
+  await dialog.getByLabel('Custo de mão de obra').fill('50');
+  await expect(dialog.getByText('R$ 50,00')).toBeVisible();
   await dialog.getByRole('button', { name: 'Marcar como resolvido' }).click();
 
   await expect(page.getByText(/OS fechada automaticamente/)).toBeVisible();

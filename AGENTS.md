@@ -79,7 +79,7 @@ Credenciais locais (somente avaliação): `admin` / `Prolog@2026` (definidas por
 
 **Web**
 - Server state com TanStack Query (chaves em `lib/queryKeys.ts`; invalide após mutações); estado de sessão em Zustand; filtros/paginação na URL (`useListParams`).
-- Formulários: React Hook Form + Zod (`lib/validation.ts`), tipados como `useForm<z.input<S>, unknown, z.output<S>>`; campos numéricos com `numberField`; erros de campo da API aplicados com `applyApiErrors`.
+- Formulários: React Hook Form + Zod (`lib/validation.ts`), tipados como `useForm<z.input<S>, unknown, z.output<S>>`; campos numéricos com `numberField`; erros de campo da API aplicados com `applyApiErrors`. Modal com formulário que muda de registro (ex.: resolver item) remonta o formulário com `key={registro.id}` em vez de reaproveitá-lo com `reset()` (ver `memory.md`).
 - Escolha de registros de outra entidade (veículo, responsável, fornecedor, produto) usa os seletores de `components/Pickers.tsx` (`Combobox` com busca paginada no servidor). Nunca carregue listas inteiras em um `<select>`.
 - UI só com componentes de `design-system/` e tokens de `styles/tokens.css` (sem cores soltas). Navegação com aparência de botão usa `ButtonLink` (nunca `<Link><Button/></Link>`).
 - Responsivo obrigatório: sem rolagem horizontal a partir de 360px; tabelas viram cartões < 768px; menu vira gaveta < 1024px; modais viram bottom sheet < 640px.

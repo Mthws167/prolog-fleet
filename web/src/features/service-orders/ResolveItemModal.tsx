@@ -49,7 +49,22 @@ function buildSchema(products: Product[]) {
 type FormValues = z.output<ReturnType<typeof buildSchema>>;
 type FormValuesInput = z.input<ReturnType<typeof buildSchema>>;
 
-export function ResolveItemModal({ orderId, item, onClose }: { orderId: number; item: ServiceOrderItem | null; onClose: () => void }) {
+interface ResolveItemModalProps {
+  orderId: number;
+  item: ServiceOrderItem | null;
+  onClose: () => void;
+}
+
+/**
+ * Cada item abre com uma instância nova do formulário (key = id do item). Antes, o mesmo formulário era
+ * reaproveitado entre itens com reset(): no build de produção, o serviço do item anterior ficava escondido
+ * nos valores, a prévia somava esse custo e o próximo item podia não ser enviado.
+ */
+export function ResolveItemModal(props: ResolveItemModalProps) {
+  return <ResolveItemForm key={props.item?.id ?? 'fechado'} {...props} />;
+}
+
+function ResolveItemForm({ orderId, item, onClose }: ResolveItemModalProps) {
   const open = Boolean(item);
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -59,7 +74,7 @@ export function ResolveItemModal({ orderId, item, onClose }: { orderId: number; 
   const products = useMemo(() => [...chosen.values()], [chosen]);
   const schema = useMemo(() => buildSchema(products), [products]);
 
-  const { register, control, handleSubmit, formState, setError, reset } = useForm<FormValuesInput, unknown, FormValues>({
+  const { register, control, handleSubmit, formState, setError } = useForm<FormValuesInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { services: [], products: [], laborCost: 0, notes: '' },
   });
@@ -94,9 +109,8 @@ export function ResolveItemModal({ orderId, item, onClose }: { orderId: number; 
     onError: (error) => toast.error(applyApiErrors(error, setError)),
   });
 
+  // O estado do formulário é descartado ao trocar de item (ver ResolveItemModal).
   function close() {
-    reset({ services: [], products: [], laborCost: 0, notes: '' });
-    setChosen(new Map());
     onClose();
   }
 
