@@ -11,8 +11,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 /**
- * Cria o usuário administrador a partir de variáveis de ambiente, se ainda não existir.
+ * Cria o usuário administrador a partir de variáveis de ambiente, ou atualiza a senha dele se ela mudou.
  * Credenciais nunca ficam versionadas em migrations.
  */
 @Component
@@ -39,12 +41,19 @@ class AdminUserBootstrap implements ApplicationRunner {
             log.warn("APP_ADMIN_USERNAME/APP_ADMIN_PASSWORD não definidos: nenhum usuário administrador foi criado");
             return;
         }
-        String username = admin.username().trim().toLowerCase();
-        if (users.existsByUsername(username)) {
-            return;
-        }
         if (admin.password().length() < 8) {
             throw new IllegalStateException("APP_ADMIN_PASSWORD deve ter pelo menos 8 caracteres");
+        }
+        String username = admin.username().trim().toLowerCase();
+        Optional<User> existing = users.findByUsername(username);
+        if (existing.isPresent()) {
+            // A variável de ambiente é a fonte da senha: trocá-la no .env e reiniciar troca a senha,
+            // mesmo com o banco já criado (antes, a senha antiga continuava valendo sem aviso).
+            if (!hasher.matches(admin.password(), existing.get().passwordHash())) {
+                users.save(existing.get().withPasswordHash(hasher.hash(admin.password())));
+                log.info("Senha do usuário administrador {} atualizada a partir de APP_ADMIN_PASSWORD", username);
+            }
+            return;
         }
         String name = admin.name() == null || admin.name().isBlank() ? "Administrador" : admin.name();
         users.save(User.create(username, hasher.hash(admin.password()), name, UserRole.ADMIN));

@@ -84,7 +84,7 @@ class ServiceOrderServiceTest {
         ServiceOrder order = ServiceOrder.restore(10L, 1L, 100, ExecutionType.INTERNAL, 5L, null, null,
                 ServiceOrderStatus.OPEN, NOW, null, List.of(item), 0L);
         Product oil = Product.restore(8L, "Óleo", MeasurementUnit.LITER, new BigDecimal("32.50"), new BigDecimal("30"), 0L);
-        when(orders.findById(10L)).thenReturn(Optional.of(order));
+        when(orders.findByIdForUpdate(10L)).thenReturn(Optional.of(order));
         when(products.findAllByIds(List.of(8L))).thenReturn(List.of(oil));
         when(orders.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(vehicles.findById(anyLong())).thenReturn(Optional.of(vehicle(100)));
@@ -105,7 +105,7 @@ class ServiceOrderServiceTest {
     void resolvingOnClosedOrderIsRejectedBeforeTouchingStock() {
         ServiceOrder closed = ServiceOrder.restore(10L, 1L, 100, ExecutionType.INTERNAL, 5L, null, null,
                 ServiceOrderStatus.CLOSED, NOW, NOW, List.of(), 0L);
-        when(orders.findById(10L)).thenReturn(Optional.of(closed));
+        when(orders.findByIdForUpdate(10L)).thenReturn(Optional.of(closed));
 
         assertThatThrownBy(() -> service.resolveItem(10L, 3L, new ServiceOrderCommands.ResolveItem(null, null,
                 BigDecimal.ZERO, null))).extracting("code").isEqualTo("SERVICE_ORDER_CLOSED");

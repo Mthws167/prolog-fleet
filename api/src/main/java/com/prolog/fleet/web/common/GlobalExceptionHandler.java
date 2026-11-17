@@ -12,7 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -97,8 +97,9 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "Arquivo excede o tamanho máximo permitido");
     }
 
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    ProblemDetail concurrentUpdate(ObjectOptimisticLockingFailureException ex) {
+    /** Lock otimista (@Version) ou pessimista (timeout/deadlock) perdido para outra transação. */
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    ProblemDetail concurrentUpdate(ConcurrencyFailureException ex) {
         return problem(HttpStatus.CONFLICT, "CONCURRENT_UPDATE",
                 "O registro foi alterado por outra operação. Recarregue e tente novamente");
     }

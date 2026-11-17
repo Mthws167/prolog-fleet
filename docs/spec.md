@@ -104,7 +104,7 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | Etapa | Status | Evidência |
 |---|---|---|
 | E0–E1 | Concluída | Este documento; tokens em `web/src/styles/tokens.css` |
-| E2–E4 | Concluída | `mvn verify`: 84 testes (60 unitários + 24 integração), cobertura ≈ 94% instruções |
+| E2–E4 | Concluída | `mvn verify`: 90 testes (64 unitários + 26 integração), cobertura ≈ 94% instruções |
 | E5–E6 | Concluída | Vitest: 29 testes (componentes + integração MSW); lint e tipos sem avisos; `npm audit` sem vulnerabilidades |
 | E7 | Concluída | Playwright: 7 cenários (desktop + mobile) contra a API real |
 | E8 | Concluída | `docker compose up -d --build` sobe db, api e web saudáveis com o seed; E2E 7/7 contra a stack Docker (`E2E_BASE_URL=http://localhost:3000`). A CI repete o mesmo fluxo |
@@ -118,3 +118,4 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | 2026-11-16 | Execução local sem Docker via `mvn spring-boot:test-run` (PostgreSQL embarcado) | Mesmo motivo; permite rodar E2E e validar o client sem Docker. |
 | 2026-11-16 | Revisão pós-entrega: mensagens de validação fixas em PT-BR, seletores com busca no servidor (`Combobox`) no lugar de `<select>` limitado a 100 registros, atualização de dependências vulneráveis (React Router 7, Zod 4, Vite 6, Vitest 4) e Spring Boot 3.4 → 4.1, Dependabot + auditoria na CI | Testes exploratórios mostraram mensagens em inglês e o risco de registros inalcançáveis; `npm audit` e o fim do suporte do Boot 3.x exigiam atualização |
 | 2026-11-16 | Nova regra: pneus do mesmo eixo com a mesma medida; modal de vínculo filtra pela medida do eixo; medida de pneu em uso bloqueada (ADR-021) | Requisito do solicitante após a entrega |
+| 2026-11-17 | Varredura de bugs: healthcheck do web (IPv6), bloqueio da OS ao alterar itens (ADR-022), senha do admin sincronizada com o ambiente, Dependabot sem saltos major de bibliotecas | Achados provados por teste, log da CI do GitHub ou reprodução |

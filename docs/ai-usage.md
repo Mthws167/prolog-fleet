@@ -34,6 +34,9 @@ Trechos entre aspas são literais.
 | 9 | "No diagrama de pneus não pode permitir que no mesmo eixo tenha pneus de medidas diferentes, corrija para que quando selecionar um dos pneus automaticamente as opções do mesmo eixo sejam limitadas a medida do selecionado" | Regra nova no domínio e filtro no modal (ADR-021, regras P11 e P12). |
 | 10 | Rodou `docker compose up` e enviou o erro "ports are not available ... 8080". | Causa encontrada (seção 4); Docker validado com E2E 7/7; nota de porta ocupada no README. |
 | 11 | Pediu uma avaliação da entrega "como um profissional qualificado para a avaliação deste teste". | A avaliação apontou que a versão anterior deste documento atribuía ao candidato instruções que eram do agente; a pedido do candidato, o documento foi reescrito. |
+| 12 | "faça o git init e o primeiro commit neste github [...] ainda não precisa compartilhar com outros usuários e deixe privado" | Repositório privado com o commit da entrega; `.gitattributes` para manter LF (scripts dos containers) e permissão de execução nos scripts. |
+| 13 | "Faça uma varredura no projeto e encontre possíveis bugs ou falhas evidentes ou realmente importantes [...] não invente repostas caso não tenha esses bugs ou falhas" | Cada achado foi provado (teste, log da CI do GitHub ou reprodução); 4 problemas reais (seção 4). |
+| 14 | "Sim, corrigir" | Correções da seção 4 e ADR-022, revalidadas com a suíte da API, `docker compose up --wait` e E2E contra o Docker. |
 
 ## 3. Princípios que o agente adotou a partir dos pedidos
 
@@ -64,6 +67,10 @@ Estes princípios **não foram ditados pelo candidato**. São a forma como o age
 | A medida de um pneu em uso podia ser editada, o que contornaria a regra do eixo | Agente, ao implementar o pedido 9 | Medida bloqueada enquanto o pneu está em uso (P12) |
 | A API local deixada rodando pelo agente ocupou a porta 8080 e o `docker compose up` do candidato falhou | **Candidato**, ao subir o Docker (pedido 10) | Processo encerrado; nota de porta ocupada no README e em `memory.md` |
 | Este documento atribuía ao candidato instruções que eram do agente | Agente, na avaliação pedida pelo candidato (pedido 11) | Documento reescrito com papéis e pedidos separados |
+| O healthcheck do container web chamava `localhost`, que no Alpine resolve para IPv6, enquanto o nginx escuta só em IPv4: o container nunca ficava saudável e o E2E da CI falhou no commit entregue | Agente, no log da CI do GitHub, durante a varredura (pedido 13); reproduzido isoladamente | Healthcheck em `127.0.0.1`; `docker compose up --wait` com os três containers saudáveis |
+| Resoluções simultâneas da mesma OS não se enxergavam: OS aberta com todos os itens resolvidos, ou item resolvido duas vezes | Agente, na varredura (pedido 13), com teste que força duas transações | OS bloqueada ao alterar itens (ADR-022); teste de regressão que falha sem o bloqueio |
+| Trocar `APP_ADMIN_PASSWORD` não tinha efeito com o banco já criado, embora o README indicasse o `.env` para trocar credenciais | Agente, na varredura (pedido 13) | A subida sincroniza a senha com o ambiente; validado na stack Docker (senha nova aceita, antiga recusada) |
+| O Dependabot abriu 19 PRs, vários com saltos major, todos com CI vermelha | Agente, na página de Actions do GitHub (pedido 13) | Saltos major de Maven e npm saem dos PRs automáticos; Docker e Actions seguem liberados |
 
 ## 5. Revisão pós-entrega (pedido 7)
 
@@ -82,13 +89,13 @@ O agente rodou todas as suítes e um roteiro exploratório contra a API em execu
 
 | Verificação | Resultado |
 |---|---|
-| `mvn verify` (60 unitários + 24 de integração com PostgreSQL real) | 84/84 ✔ — cobertura JaCoCo ≈ 94% instruções / 77% branches |
+| `mvn verify` (64 unitários + 26 de integração com PostgreSQL real) | 90/90 ✔ — cobertura JaCoCo ≈ 94% instruções / 79% branches |
 | Smoke test HTTP na API rodando (login, listas, detalhe, 401, Swagger, rate limit 429) | ✔ |
 | `npm run lint` (0 avisos), `npm run typecheck`, `npm run build` | ✔ |
 | Vitest (componentes + integração com MSW) | 29/29 ✔ — cobertura ≈ 59% das linhas |
 | Playwright contra a stack real (desktop + Pixel 7) | 7/7 ✔ |
 | Inspeção visual (desktop e 375px) | ✔ |
-| `docker compose up -d --build` | ✔ db, api e web saudáveis; Playwright 7/7 contra a stack Docker (`:3000`). A primeira tentativa falhou porque a API local ainda ocupava a porta 8080 (seção 4). |
+| `docker compose up -d --build` | ✔ db, api e web saudáveis; Playwright 7/7 contra a stack Docker (`:3000`). A primeira tentativa falhou porque a API local ainda ocupava a porta 8080 (seção 4). Após a correção do healthcheck, `docker compose up --build --wait` (o mesmo comando da CI) sobe os três containers saudáveis e o E2E passa 7/7. |
 
 ## 8. Limitações desta evidência
 

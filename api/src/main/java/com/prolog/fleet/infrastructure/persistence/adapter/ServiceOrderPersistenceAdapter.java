@@ -53,6 +53,11 @@ class ServiceOrderPersistenceAdapter implements ServiceOrderRepository {
     }
 
     @Override
+    public Optional<ServiceOrder> findByIdForUpdate(Long id) {
+        return orders.findByIdForUpdate(id).map(ServiceOrderPersistenceAdapter::toDomain);
+    }
+
+    @Override
     public ServiceOrder save(ServiceOrder order) {
         ServiceOrderEntity entity = order.getId() == null
                 ? new ServiceOrderEntity()

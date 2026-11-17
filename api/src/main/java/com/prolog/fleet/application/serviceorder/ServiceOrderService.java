@@ -104,7 +104,7 @@ public class ServiceOrderService {
 
     @Transactional
     public ServiceOrderViews.Details addItem(Long id, NewItem item) {
-        ServiceOrder order = require(id);
+        ServiceOrder order = requireForUpdate(id);
         order.addItem(item, clock.instant());
         return details(orders.save(order));
     }
@@ -112,10 +112,12 @@ public class ServiceOrderService {
     /**
      * Resolve um item: registra serviços e produtos (com baixa no estoque e custo unitário congelado)
      * e a mão de obra. Se todos os itens ficarem resolvidos, a OS fecha automaticamente.
+     * A OS é bloqueada durante a transação: resoluções simultâneas da mesma OS rodam em sequência,
+     * então a segunda enxerga o que a primeira gravou (fecha a OS ou recusa o item já resolvido).
      */
     @Transactional
     public ServiceOrderViews.Details resolveItem(Long id, Long itemId, ServiceOrderCommands.ResolveItem command) {
-        ServiceOrder order = require(id);
+        ServiceOrder order = requireForUpdate(id);
         if (!order.isOpen()) {
             throw new BusinessRuleException("SERVICE_ORDER_CLOSED", "A OS está fechada e não pode ser alterada");
         }
@@ -156,6 +158,10 @@ public class ServiceOrderService {
 
     ServiceOrder require(Long id) {
         return orders.findById(id).orElseThrow(() -> new NotFoundException("Ordem de serviço", id));
+    }
+
+    private ServiceOrder requireForUpdate(Long id) {
+        return orders.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Ordem de serviço", id));
     }
 
     private ServiceOrderViews.Details details(ServiceOrder order) {

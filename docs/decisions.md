@@ -112,6 +112,12 @@ Registradas para não "inventar" regra sem rastreabilidade (todas derivadas do t
 - **Alternativas:** constraint no banco (exigiria desnormalizar a medida em `tire_mounting` ou trigger); só filtrar no client (a API continuaria aceitando eixos mistos).
 - **Consequências:** + regra garantida no servidor e refletida na tela, com mensagem que cita a medida do eixo. − dois vínculos simultâneos de medidas diferentes no mesmo eixo vazio não são serializados (janela mínima; o operador vê o diagrama atualizado em seguida).
 
+## ADR-022 — Bloqueio da OS ao alterar itens
+- **Contexto:** a varredura de bugs provou com teste que duas resoluções simultâneas da mesma OS não se enxergavam. O item não tem versão própria e resolver um item que não fecha a OS não altera a linha da OS, então o `@Version` da OS não detectava o conflito. Resultado: a OS ficava aberta com todos os itens resolvidos (viola O6) ou o mesmo item era resolvido duas vezes, duplicando serviços e custos (viola O5).
+- **Decisão:** `addItem` e `resolveItem` carregam a OS com `SELECT ... FOR UPDATE` (`findByIdForUpdate`). Alterações na mesma OS rodam em sequência; a segunda lê o que a primeira gravou e fecha a OS ou recusa o item já resolvido (422). Falhas de lock (deadlock ou timeout do banco) viram 409 `CONCURRENT_UPDATE`.
+- **Alternativas:** `@Version` no item (não resolve o fechamento, pois cada transação altera um item diferente); forçar incremento de versão da OS (detecta, mas devolve 409 para uma operação válida que só precisava esperar).
+- **Consequências:** + O5 e O6 garantidas também sob concorrência, sem erro para o usuário; + teste de regressão que falha sem o bloqueio. − alterações na mesma OS esperam umas pelas outras (transações curtas; OS diferentes não se afetam).
+
 ## ADR-017 — Token em `sessionStorage`
 - **Decisão:** guardar o JWT em `sessionStorage` e enviar em `Authorization`.
 - **Alternativas:** cookie `HttpOnly` (melhor contra XSS, porém exige CSRF e configuração de cookie/same-site).

@@ -18,3 +18,5 @@ Fatos não óbvios aprendidos durante o desenvolvimento. **Leia antes de depurar
 | 2026-11-16 | Login retorna 429 em execuções repetidas de E2E | Rate limit (10/min por IP) | Aguardar 1 min ou subir com `APP_LOGIN_MAX_ATTEMPTS` maior |
 | 2026-11-16 | API local não sobe: "Port 8080 was already in use" | Encerrar o `mvn spring-boot:test-run` não encerra o processo Java filho (`LocalDevApplication`) | Encerrar o `java.exe` que escuta a 8080 antes de subir de novo |
 | 2026-11-17 | `docker compose up`: "ports are not available ... 0.0.0.0:8080" | A API local da Opção 2 (`spring-boot:test-run`) ainda escutava a 8080 | Encerrar o processo (inclusive o PostgreSQL embarcado na 54329) ou subir com `API_PORT=8081` |
+| 2026-11-17 | Container web sempre `unhealthy`; E2E da CI falha no `docker compose up --wait` | No Alpine, `localhost` resolve primeiro para `::1` e o nginx escuta só em IPv4 | Usar `127.0.0.1` nos healthchecks |
+| 2026-11-17 | Contagem de testes maior que a esperada depois de apagar um teste | A classe compilada antiga fica em `target/test-classes` e o Surefire a executa | `mvn clean verify` |

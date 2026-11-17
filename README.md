@@ -93,7 +93,7 @@ docker compose up -d --build
 | Swagger UI | http://localhost:8080/swagger-ui.html |
 | PostgreSQL | `localhost:5432` (fleet/fleet) |
 
-Login de avaliação: **`admin` / `Prolog@2026`**. Para trocar credenciais, segredo JWT e portas, copie `.env.example` para `.env`.
+Login de avaliação: **`admin` / `Prolog@2026`**. Para trocar credenciais, segredo JWT e portas, copie `.env.example` para `.env`. A senha do admin segue `APP_ADMIN_PASSWORD`: alterá-la e reiniciar a API troca a senha, mesmo com o banco já criado.
 
 > **Porta ocupada** ("ports are not available" / "Only one usage of each socket address"): outro processo já usa a porta, por exemplo a API rodando pela Opção 2 ou um PostgreSQL local. Encerre esse processo ou troque a porta do host: `API_PORT=8081 docker compose up -d` (o mesmo vale para `WEB_PORT` e `DB_PORT`). A aplicação web continua funcionando, porque o nginx fala com a API pela rede interna do Compose; só o endereço do Swagger muda.
 
@@ -129,7 +129,7 @@ Acesse http://localhost:5173 (o Vite faz proxy de `/api` para `:8080`). Para usa
 
 | Suíte | Comando | Cobertura |
 |---|---|---|
-| API: unitários + integração | `cd api && mvn verify` | **84 testes**: 60 unitários (regras de domínio, casos de uso com Mockito, validação de arquivos) e 24 de integração (todos os endpoints via MockMvc contra PostgreSQL real com migrations + seed; segurança: 401, 429, CORS e headers; mensagens sempre em PT-BR). JaCoCo ≈ **94% instruções / 77% branches**, relatório em `api/target/site/jacoco/index.html` |
+| API: unitários + integração | `cd api && mvn verify` | **90 testes**: 64 unitários (regras de domínio, casos de uso com Mockito, validação de arquivos) e 26 de integração (todos os endpoints via MockMvc contra PostgreSQL real com migrations + seed; segurança: 401, 429, CORS e headers; mensagens sempre em PT-BR; resoluções simultâneas da mesma OS). JaCoCo ≈ **94% instruções / 79% branches**, relatório em `api/target/site/jacoco/index.html` |
 | Web: componentes + integração | `cd web && npm test` (cobertura: `npm run test:coverage`) | **29 testes**: design system (Button, Field, Modal, DataTable, Pagination, FileDropzone, Combobox com teclado/ARIA), diagrama de pneus e fluxos com API mockada via MSW (login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu com medida do eixo, abertura e resolução de OS com fechamento automático) |
 | E2E | stack no ar e então `cd web && npx playwright install chromium && npm run e2e` (Docker: `E2E_BASE_URL=http://localhost:3000`) | **7 cenários** contra a API real, em desktop e Pixel 7: rotas protegidas; cadastro de veículo e pneu; placa duplicada; vincular/desvincular pelo diagrama; OS do início ao fechamento automático com anexo; validação de CNPJ; responsividade sem rolagem horizontal; menu em gaveta |
 | Tudo (exceto E2E) | `./scripts/verify.sh` ou `scripts\verify.ps1` | — |

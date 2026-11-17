@@ -1,4 +1,6 @@
 # Atualizações automáticas e semanais de dependências (PRs pequenos e agrupados por ecossistema).
+# Versões major de bibliotecas exigem migração manual (ver ADR-018) e ficam fora dos PRs automáticos;
+# imagens Docker e GitHub Actions seguem liberadas (ex.: troca de Node fora de suporte).
 version: 2
 updates:
   - package-ecosystem: maven
@@ -6,6 +8,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       spring:
         patterns: ["org.springframework*", "io.zonky*", "org.springdoc*"]
@@ -15,6 +20,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       testing:
         patterns: ["vitest", "@vitest/*", "@testing-library/*", "msw", "@playwright/test", "jsdom"]

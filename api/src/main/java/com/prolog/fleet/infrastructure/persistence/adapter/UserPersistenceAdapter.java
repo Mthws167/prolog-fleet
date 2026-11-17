@@ -30,8 +30,16 @@ class UserPersistenceAdapter implements UserRepository {
 
     @Override
     public User save(User user) {
-        return toDomain(users.save(new UserEntity(user.username(), user.passwordHash(), user.name(),
-                user.role().name(), user.active())));
+        if (user.id() == null) {
+            return toDomain(users.save(new UserEntity(user.username(), user.passwordHash(), user.name(),
+                    user.role().name(), user.active())));
+        }
+        UserEntity entity = users.findById(user.id()).orElseThrow();
+        entity.setPasswordHash(user.passwordHash());
+        entity.setName(user.name());
+        entity.setRole(user.role().name());
+        entity.setActive(user.active());
+        return toDomain(users.save(entity));
     }
 
     private static User toDomain(UserEntity e) {

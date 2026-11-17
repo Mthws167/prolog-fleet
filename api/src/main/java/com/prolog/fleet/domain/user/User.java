@@ -13,4 +13,9 @@ public record User(Long id, String username, String passwordHash, String name, U
                 Guard.requireNonNull(role, "Perfil"),
                 true);
     }
+
+    /** Mesmo usuário com outra senha (já em hash). */
+    public User withPasswordHash(String newPasswordHash) {
+        return new User(id, username, Guard.requireText(newPasswordHash, "Senha", 255), name, role, active);
+    }
 }

@@ -65,7 +65,7 @@ app_user
 | Vazamento de detalhes | RFC 7807 sem stack trace; `server.error.include-*=never`; actuator só `health` |
 | Clickjacking/XSS | `X-Frame-Options: DENY`, CSP restritiva no nginx, `Referrer-Policy: no-referrer`, React escapa conteúdo |
 | CSRF | Não se aplica: API stateless com Bearer no header (sem cookies) |
-| Concorrência | Lock otimista (`@Version`) + índices únicos parciais → 409 |
+| Concorrência | Lock otimista (`@Version`) + índices únicos parciais → 409; adicionar ou resolver itens bloqueia a OS (`SELECT ... FOR UPDATE`), serializando alterações simultâneas (ADR-022) |
 | Segredos | Somente variáveis de ambiente; admin criado no boot a partir de `APP_ADMIN_*` |
 | Sessão no client | Token em `sessionStorage` (some ao fechar a aba); 401 encerra a sessão |
 
