@@ -7,7 +7,7 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 
 # ---------- runtime ----------
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 RUN addgroup -S fleet && adduser -S fleet -G fleet \
     && mkdir -p /app/data/uploads && chown -R fleet:fleet /app
