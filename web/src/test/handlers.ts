@@ -65,7 +65,7 @@ export const handlers = [
   }),
   http.get(`${API}/vehicles/:id`, ({ params }) => {
     const vehicle = db.vehicles.find((v) => v.id === Number(params.id));
-    return vehicle ? HttpResponse.json(vehicle) : problem(404, 'VEHICLE_NOT_FOUND', 'Veículo não encontrado');
+    return vehicle ? HttpResponse.json(vehicle) : problem(404, 'VEHICLE_NOT_FOUND', `Veículo ${params.id} não encontrado`);
   }),
   http.post(`${API}/vehicles`, async ({ request }) => {
     const body = (await request.json()) as { plate: string; typeId: number };
@@ -241,7 +241,7 @@ export const handlers = [
   }),
   http.get(`${API}/service-orders/:id`, ({ params }) => {
     const order = db.orders.find((o) => o.id === Number(params.id));
-    return order ? HttpResponse.json(order) : problem(404, 'ORDER_NOT_FOUND', 'OS não encontrada');
+    return order ? HttpResponse.json(order) : problem(404, 'SERVICE_ORDER_NOT_FOUND', `Ordem de serviço ${params.id} não encontrada`);
   }),
   http.post(`${API}/service-orders`, async ({ request }) => {
     const body = (await request.json()) as { vehicleId: number; items: { description: string; priority: 'LOW' }[] };

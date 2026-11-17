@@ -119,7 +119,7 @@ Registradas para não "inventar" regra sem rastreabilidade (todas derivadas do t
 - **Consequências:** + O5 e O6 garantidas também sob concorrência, sem erro para o usuário; + teste de regressão que falha sem o bloqueio. − alterações na mesma OS esperam umas pelas outras (transações curtas; OS diferentes não se afetam).
 
 ## ADR-023 — Busca sem acento e migrations depois do seed
-- **Contexto:** o sistema é em português; buscar "onibus" ou "joao" não encontrava "Ônibus" ou "João".
+- **Contexto:** o sistema é em português; buscar "joao" ou "volkswagen" não encontrava "João" ou "Volkswágen".
 - **Decisão:** extensão `unaccent` do PostgreSQL (migration V3) e um único helper, `Paging.containsIgnoringAccents`, que compara `unaccent(lower(coluna)) LIKE unaccent(padrão)` com curingas escapados; usado em todas as buscas textuais. Como o seed é `V1000`, migrations novas chegam "antes" dele em bancos já criados, então o Flyway roda com `out-of-order`.
 - **Alternativas:** colunas normalizadas (mais escrita e risco de divergência); `ILIKE` (resolve maiúsculas, não acentos).
 - **Consequências:** + busca natural para o usuário; + upgrade de bancos existentes sem recriar volume (validado no Docker). − o `LIKE` com função não usa índice B-tree (com volume grande, índice trigram `pg_trgm`); − `CREATE EXTENSION` exige permissão no banco.

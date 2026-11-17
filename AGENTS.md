@@ -69,7 +69,7 @@ Credenciais locais (somente avaliação): `admin` / `Prolog@2026` (definidas por
 
 **API**
 - Dependências apontam para dentro: `web → application → domain`; `infrastructure` implementa portas do domínio. O domínio não importa Spring, JPA, Jackson nem Lombok.
-- Entidades de domínio validam invariantes no construtor/métodos e lançam `BusinessRuleException` (422), `NotFoundException` (404) ou `ConflictException` (409) com `code` estável em UPPER_SNAKE_CASE.
+- Entidades de domínio validam invariantes no construtor/métodos e lançam `BusinessRuleException` (422), `NotFoundException` (404, recebe um `NotFoundException.Resource`, que define o código `<RECURSO>_NOT_FOUND`; nunca derive código de texto em português) ou `ConflictException` (409) com `code` estável em UPPER_SNAKE_CASE.
 - DTOs são `record`s com Bean Validation (400 com `errors[]`). Respostas de erro sempre RFC 7807 via `GlobalExceptionHandler`.
 - Schema só muda por **nova** migration Flyway (`V{n}__descricao.sql`); nunca edite migration já aplicada. `ddl-auto=validate` garante que entidade e schema batem.
 - Restrições críticas também no banco (CHECK, UNIQUE, índices únicos parciais).

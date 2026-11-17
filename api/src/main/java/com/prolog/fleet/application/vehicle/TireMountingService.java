@@ -45,7 +45,7 @@ public class TireMountingService {
      */
     @Transactional
     public VehicleDetails mount(Long vehicleId, Commands.MountTire command) {
-        Vehicle vehicle = vehicles.findById(vehicleId).orElseThrow(() -> new NotFoundException("Veículo", vehicleId));
+        Vehicle vehicle = vehicles.findById(vehicleId).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.VEHICLE, vehicleId));
         if (command.positionCode() == null || command.positionCode().isBlank()) {
             throw new BusinessRuleException("FIELD_REQUIRED", "Posição é obrigatória");
         }
@@ -53,7 +53,7 @@ public class TireMountingService {
             throw new BusinessRuleException("FIELD_REQUIRED", "Pneu é obrigatório");
         }
         TirePosition position = vehicle.requirePosition(command.positionCode().trim());
-        Tire tire = tires.findById(command.tireId()).orElseThrow(() -> new NotFoundException("Pneu", command.tireId()));
+        Tire tire = tires.findById(command.tireId()).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.TIRE, command.tireId()));
 
         if (mountings.existsActiveAtPosition(vehicleId, position.id())) {
             throw new ConflictException("POSITION_OCCUPIED",
@@ -81,13 +81,13 @@ public class TireMountingService {
      */
     @Transactional
     public VehicleDetails unmount(Long vehicleId, Long tireId, TireStatus destination) {
-        Vehicle vehicle = vehicles.findById(vehicleId).orElseThrow(() -> new NotFoundException("Veículo", vehicleId));
+        Vehicle vehicle = vehicles.findById(vehicleId).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.VEHICLE, vehicleId));
         TireMounting mounting = requireActiveOnVehicle(vehicleId, tireId);
         List<TirePosition> occupied = mountings.findActiveByVehicle(vehicleId).stream()
                 .map(TireMounting::getPosition)
                 .toList();
         AxleBalance.requireUnmountKeepsBalance(mounting.getPosition(), occupied);
-        Tire tire = tires.findById(tireId).orElseThrow(() -> new NotFoundException("Pneu", tireId));
+        Tire tire = tires.findById(tireId).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.TIRE, tireId));
 
         tire.markUnmounted(destination == null ? TireStatus.AVAILABLE : destination);
         mounting.unmount(clock.instant());
@@ -103,7 +103,7 @@ public class TireMountingService {
      */
     @Transactional
     public VehicleDetails replace(Long vehicleId, Long tireId, Commands.ReplaceTire command) {
-        Vehicle vehicle = vehicles.findById(vehicleId).orElseThrow(() -> new NotFoundException("Veículo", vehicleId));
+        Vehicle vehicle = vehicles.findById(vehicleId).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.VEHICLE, vehicleId));
         if (command.newTireId() == null) {
             throw new BusinessRuleException("FIELD_REQUIRED", "Novo pneu é obrigatório");
         }
@@ -112,9 +112,9 @@ public class TireMountingService {
         }
         TireMounting current = requireActiveOnVehicle(vehicleId, tireId);
         TirePosition position = current.getPosition();
-        Tire removed = tires.findById(tireId).orElseThrow(() -> new NotFoundException("Pneu", tireId));
+        Tire removed = tires.findById(tireId).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.TIRE, tireId));
         Tire replacement = tires.findById(command.newTireId())
-                .orElseThrow(() -> new NotFoundException("Pneu", command.newTireId()));
+                .orElseThrow(() -> new NotFoundException(NotFoundException.Resource.TIRE, command.newTireId()));
         if (mountings.findActiveByTire(replacement.getId()).isPresent()) {
             throw new ConflictException("TIRE_ALREADY_MOUNTED", "O pneu já está aplicado em um veículo");
         }

@@ -32,7 +32,13 @@ export default function TireDetailsPage() {
   const data = query.data;
 
   return (
-    <QueryState isLoading={query.isLoading} isError={query.isError} error={query.error} onRetry={() => query.refetch()}>
+    <QueryState
+      isLoading={query.isLoading}
+      isError={query.isError}
+      error={query.error}
+      onRetry={() => query.refetch()}
+      notFound={{ title: 'Pneu não encontrado', backTo: '/pneus', backLabel: 'Ver pneus' }}
+    >
       {data && (
         <div className={grid.stack}>
           <PageHeader

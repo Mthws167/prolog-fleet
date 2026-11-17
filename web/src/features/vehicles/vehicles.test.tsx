@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { server } from '@/test/server';
 import { authenticate, renderApp } from '@/test/render';
 import { db } from '@/test/db';
@@ -151,5 +151,29 @@ describe('Veículos (integração com API mockada)', () => {
     await userEvent.click(within(await screen.findByRole('dialog', { name: /Posição 111/ })).getByRole('button', { name: 'Desvincular pneu' }));
     expect(await screen.findByRole('button', { name: /posição 111: livre/ })).toBeInTheDocument();
     expect(db.tires.find((t) => t.fireNumber === 'PN0001')?.status).toBe('AVAILABLE');
+  });
+
+  it('mostra o tipo do veículo na edição mesmo quando os tipos chegam depois do veículo', async () => {
+    server.use(
+      http.get('/api/v1/vehicle-types', async () => {
+        await delay(150);
+        return HttpResponse.json(db.types);
+      }),
+    );
+    authenticate();
+    renderApp('/veiculos/1/editar');
+    expect(await screen.findByDisplayValue('Volkswagen')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText(/^Tipo/)).toHaveValue('1'));
+    expect(screen.getByLabelText(/^Tipo/)).toHaveDisplayValue(/Toco/);
+  });
+
+  it('veículo inexistente mostra "não encontrado" com link de volta, sem tentar de novo', async () => {
+    authenticate();
+    renderApp('/veiculos/999');
+    expect(await screen.findByText('Veículo não encontrado')).toBeInTheDocument();
+    expect(screen.getByText('Veículo 999 não encontrado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Ver veículos' }));
+    expect(await screen.findByRole('heading', { name: 'Veículos' })).toBeInTheDocument();
   });
 });

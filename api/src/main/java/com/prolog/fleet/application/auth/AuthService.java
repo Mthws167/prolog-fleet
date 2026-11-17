@@ -43,6 +43,6 @@ public class AuthService {
         return users.findByUsername(username)
                 .filter(User::active)
                 .map(AuthenticatedUser::from)
-                .orElseThrow(() -> new NotFoundException("Usuário", username));
+                .orElseThrow(() -> new NotFoundException(NotFoundException.Resource.USER, username));
     }
 }

@@ -53,7 +53,7 @@ public class LocalFileStorage implements FileStorage {
     public InputStream open(String key) {
         Path path = resolve(key);
         if (!Files.isRegularFile(path)) {
-            throw new NotFoundException("Arquivo", key);
+            throw new NotFoundException(NotFoundException.Resource.FILE, key);
         }
         try {
             return Files.newInputStream(path);

@@ -47,7 +47,13 @@ export default function TireFormPage() {
         back={editing ? { to: `/pneus/${tireId}`, label: 'Voltar ao pneu' } : { to: '/pneus', label: 'Pneus' }}
       />
       {editing ? (
-        <QueryState isLoading={tire.isLoading} isError={tire.isError} error={tire.error} onRetry={() => tire.refetch()}>
+        <QueryState
+          isLoading={tire.isLoading}
+          isError={tire.isError}
+          error={tire.error}
+          onRetry={() => tire.refetch()}
+          notFound={{ title: 'Pneu não encontrado', backTo: '/pneus', backLabel: 'Ver pneus' }}
+        >
           {tire.data && <TireForm details={tire.data} />}
         </QueryState>
       ) : (

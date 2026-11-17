@@ -105,8 +105,8 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | Etapa | Status | Evidência |
 |---|---|---|
 | E0–E1 | Concluída | Este documento; tokens em `web/src/styles/tokens.css` |
-| E2–E4 | Concluída | `mvn verify`: 104 testes (74 unitários + 30 integração), cobertura ≈ 94% instruções |
-| E5–E6 | Concluída | Vitest: 40 testes (componentes + integração MSW); lint e tipos sem avisos; `npm audit` sem vulnerabilidades nas dependências de produção |
+| E2–E4 | Concluída | `mvn verify`: 106 testes (76 unitários + 30 integração), cobertura ≈ 94% instruções |
+| E5–E6 | Concluída | Vitest: 42 testes (componentes + integração MSW); lint e tipos sem avisos; `npm audit` sem vulnerabilidades nas dependências de produção |
 | E7 | Concluída | Playwright: 7 cenários (desktop + mobile) contra a API real |
 | E8 | Concluída | `docker compose up -d --build` sobe db, api e web saudáveis com o seed; E2E 7/7 contra a stack Docker (`E2E_BASE_URL=http://localhost:3000`). A CI repete o mesmo fluxo |
 | E9 | Concluída | README e harness |

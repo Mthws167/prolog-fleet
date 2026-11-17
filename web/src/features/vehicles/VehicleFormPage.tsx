@@ -57,7 +57,13 @@ export default function VehicleFormPage() {
         back={editing ? { to: `/veiculos/${vehicleId}`, label: 'Voltar ao veículo' } : { to: '/veiculos', label: 'Veículos' }}
       />
       {editing ? (
-        <QueryState isLoading={vehicle.isLoading} isError={vehicle.isError} error={vehicle.error} onRetry={() => vehicle.refetch()}>
+        <QueryState
+          isLoading={vehicle.isLoading}
+          isError={vehicle.isError}
+          error={vehicle.error}
+          onRetry={() => vehicle.refetch()}
+          notFound={{ title: 'Veículo não encontrado', backTo: '/veiculos', backLabel: 'Ver veículos' }}
+        >
           {vehicle.data && <VehicleForm vehicle={vehicle.data} />}
         </QueryState>
       ) : (
@@ -75,25 +81,18 @@ function VehicleForm({ vehicle }: { vehicle?: VehicleDetails }) {
   const schema = useMemo(() => buildSchema(vehicle?.odometerKm), [vehicle?.odometerKm]);
   const typeLocked = Boolean(vehicle && vehicle.mountedTires > 0);
 
+  const initialValues = useMemo(() => (vehicle ? toFormValues(vehicle) : ({ status: 'ACTIVE' } as Partial<FormValues>)), [vehicle]);
   const { register, handleSubmit, formState, setError, reset, watch } = useForm<FormValuesInput, unknown, FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { status: 'ACTIVE' } as Partial<FormValues>,
+    defaultValues: initialValues,
   });
 
+  // O <select> de tipo só consegue exibir o valor depois que as opções existem: com os tipos carregados
+  // depois do veículo, o formulário é reaplicado para o campo não aparecer como "Selecione".
+  const typesLoaded = Boolean(types.data);
   useEffect(() => {
-    if (vehicle) {
-      reset({
-        plate: vehicle.plate,
-        brand: vehicle.brand,
-        model: vehicle.model,
-        typeId: vehicle.type.id,
-        manufactureYear: vehicle.manufactureYear,
-        modelYear: vehicle.modelYear,
-        odometerKm: vehicle.odometerKm,
-        status: vehicle.status,
-      });
-    }
-  }, [vehicle, reset]);
+    if (typesLoaded) reset(initialValues);
+  }, [typesLoaded, initialValues, reset]);
 
   const mutation = useMutation({
     mutationFn: (values: FormValues) => {
@@ -145,4 +144,17 @@ function VehicleForm({ vehicle }: { vehicle?: VehicleDetails }) {
       </form>
     </Card>
   );
+}
+
+function toFormValues(vehicle: VehicleDetails): Partial<FormValues> {
+  return {
+    plate: vehicle.plate,
+    brand: vehicle.brand,
+    model: vehicle.model,
+    typeId: vehicle.type.id,
+    manufactureYear: vehicle.manufactureYear,
+    modelYear: vehicle.modelYear,
+    odometerKm: vehicle.odometerKm,
+    status: vehicle.status,
+  };
 }

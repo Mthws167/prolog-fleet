@@ -55,7 +55,7 @@ public class AttachmentService {
     @Transactional(readOnly = true)
     public FileContent download(Long serviceOrderId, Long attachmentId) {
         ServiceOrderAttachment attachment = attachments.findByIdAndServiceOrderId(attachmentId, serviceOrderId)
-                .orElseThrow(() -> new NotFoundException("Anexo", attachmentId));
+                .orElseThrow(() -> new NotFoundException(NotFoundException.Resource.ATTACHMENT, attachmentId));
         return new FileContent(attachment.fileName(), attachment.contentType(), attachment.sizeBytes(),
                 storage.open(attachment.storageKey()));
     }

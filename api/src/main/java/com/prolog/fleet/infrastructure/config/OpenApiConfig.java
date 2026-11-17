@@ -62,7 +62,7 @@ class OpenApiConfig {
                     ? "Usuário ou senha inválidos (INVALID_CREDENTIALS)"
                     : "Token ausente, inválido ou expirado (UNAUTHORIZED)");
             if (path.contains("{")) {
-                addIfAbsent(responses, "404", "Recurso não encontrado (NOT_FOUND)");
+                addIfAbsent(responses, "404", "Recurso não encontrado (ex.: VEHICLE_NOT_FOUND, TIRE_NOT_FOUND, SERVICE_ORDER_NOT_FOUND)");
             }
             if (write && !login) {
                 addIfAbsent(responses, "409", "Conflito: registro duplicado ou alterado por outra operação "

@@ -6,6 +6,7 @@ import com.prolog.fleet.application.shared.FileTypeDetector;
 import com.prolog.fleet.application.shared.UploadLimits;
 import com.prolog.fleet.application.shared.UploadedFile;
 import com.prolog.fleet.domain.shared.ConflictException;
+import com.prolog.fleet.domain.shared.BusinessRuleException;
 import com.prolog.fleet.domain.shared.NotFoundException;
 import com.prolog.fleet.domain.shared.PageQuery;
 import com.prolog.fleet.domain.shared.PageResult;
@@ -96,20 +97,20 @@ public class VehicleService {
     @Transactional(readOnly = true)
     public FileContent photoContent(Long vehicleId, Long photoId) {
         VehiclePhoto photo = photos.findByIdAndVehicleId(photoId, vehicleId)
-                .orElseThrow(() -> new NotFoundException("Foto", photoId));
+                .orElseThrow(() -> new NotFoundException(NotFoundException.Resource.VEHICLE_PHOTO, photoId));
         return new FileContent(photo.fileName(), photo.contentType(), photo.sizeBytes(),
                 storage.open(photo.storageKey()));
     }
 
     private Vehicle require(Long id) {
-        return vehicles.findById(id).orElseThrow(() -> new NotFoundException("Veículo", id));
+        return vehicles.findById(id).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.VEHICLE, id));
     }
 
     private VehicleType requireType(Long typeId) {
         if (typeId == null) {
-            throw new NotFoundException("Tipo de veículo", "não informado");
+            throw new BusinessRuleException("FIELD_REQUIRED", "Tipo é obrigatório");
         }
-        return types.findById(typeId).orElseThrow(() -> new NotFoundException("Tipo de veículo", typeId));
+        return types.findById(typeId).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.VEHICLE_TYPE, typeId));
     }
 
     private Instant now() {

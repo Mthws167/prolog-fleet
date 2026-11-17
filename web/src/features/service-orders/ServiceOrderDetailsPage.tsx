@@ -24,7 +24,13 @@ export default function ServiceOrderDetailsPage() {
   const order = query.data;
 
   return (
-    <QueryState isLoading={query.isLoading} isError={query.isError} error={query.error} onRetry={() => query.refetch()}>
+    <QueryState
+      isLoading={query.isLoading}
+      isError={query.isError}
+      error={query.error}
+      onRetry={() => query.refetch()}
+      notFound={{ title: 'Ordem de serviço não encontrada', backTo: '/ordens-servico', backLabel: 'Ver ordens de serviço' }}
+    >
       {order && (
         <div className={grid.stack}>
           <PageHeader

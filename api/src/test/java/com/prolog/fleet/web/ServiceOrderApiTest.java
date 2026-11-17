@@ -65,7 +65,8 @@ class ServiceOrderApiTest extends IntegrationTest {
         missingSupplier.remove("collaboratorId");
         missingSupplier.put("executionType", "EXTERNAL");
         missingSupplier.put("supplierId", 999999);
-        postJson("/api/v1/service-orders", missingSupplier).andExpect(status().isNotFound());
+        postJson("/api/v1/service-orders", missingSupplier).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("SUPPLIER_NOT_FOUND"));
     }
 
     @Test

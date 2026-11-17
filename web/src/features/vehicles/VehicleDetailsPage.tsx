@@ -36,7 +36,13 @@ export default function VehicleDetailsPage() {
   const data = vehicle.data;
 
   return (
-    <QueryState isLoading={vehicle.isLoading} isError={vehicle.isError} error={vehicle.error} onRetry={() => vehicle.refetch()}>
+    <QueryState
+      isLoading={vehicle.isLoading}
+      isError={vehicle.isError}
+      error={vehicle.error}
+      onRetry={() => vehicle.refetch()}
+      notFound={{ title: 'Veículo não encontrado', backTo: '/veiculos', backLabel: 'Ver veículos' }}
+    >
       {data && (
         <div className={grid.stack}>
           <PageHeader

@@ -54,7 +54,10 @@ class VehicleApiTest extends IntegrationTest {
         getJson("/api/v1/vehicles/{id}", vehicleId("SCA2C19"))
                 .andExpect(jsonPath("$.mountedTires").value(0))
                 .andExpect(jsonPath("$.positions[6].tire").isEmpty());
-        getJson("/api/v1/vehicles/999999").andExpect(status().isNotFound());
+        getJson("/api/v1/vehicles/999999")
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("VEHICLE_NOT_FOUND"))
+                .andExpect(jsonPath("$.detail").value("Veículo 999999 não encontrado"));
     }
 
     @Test

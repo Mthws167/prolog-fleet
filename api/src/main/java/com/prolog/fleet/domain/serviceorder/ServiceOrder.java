@@ -106,7 +106,7 @@ public class ServiceOrder {
         return items.stream()
                 .filter(item -> item.getId() != null && item.getId().equals(itemId))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Item", itemId));
+                .orElseThrow(() -> new NotFoundException(NotFoundException.Resource.SERVICE_ORDER_ITEM, itemId));
     }
 
     public CostSummary costs() {

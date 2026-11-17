@@ -67,7 +67,7 @@ public class ServiceOrderService {
     @Transactional
     public ServiceOrderViews.Details open(ServiceOrderCommands.Open command) {
         Vehicle vehicle = vehicles.findById(command.vehicleId())
-                .orElseThrow(() -> new NotFoundException("Veículo", command.vehicleId()));
+                .orElseThrow(() -> new NotFoundException(NotFoundException.Resource.VEHICLE, command.vehicleId()));
         if (command.collaboratorId() != null) {
             requireCollaborator(command.collaboratorId());
         }
@@ -130,7 +130,7 @@ public class ServiceOrderService {
                 .map(input -> {
                     ServiceType type = typeById.get(input.serviceTypeId());
                     if (type == null) {
-                        throw new NotFoundException("Tipo de serviço", input.serviceTypeId());
+                        throw new NotFoundException(NotFoundException.Resource.SERVICE_TYPE, input.serviceTypeId());
                     }
                     return PerformedService.of(type.id(), type.name(), input.description(), input.cost());
                 })
@@ -143,7 +143,7 @@ public class ServiceOrderService {
                 .map(input -> {
                     Product product = productById.get(input.productId());
                     if (product == null) {
-                        throw new NotFoundException("Produto", input.productId());
+                        throw new NotFoundException(NotFoundException.Resource.PRODUCT, input.productId());
                     }
                     product.consume(input.quantity());
                     return UsedProduct.of(product.getId(), product.getName(), input.quantity(), product.getUnitCost());
@@ -157,16 +157,16 @@ public class ServiceOrderService {
     }
 
     ServiceOrder require(Long id) {
-        return orders.findById(id).orElseThrow(() -> new NotFoundException("Ordem de serviço", id));
+        return orders.findById(id).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.SERVICE_ORDER, id));
     }
 
     private ServiceOrder requireForUpdate(Long id) {
-        return orders.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Ordem de serviço", id));
+        return orders.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.SERVICE_ORDER, id));
     }
 
     private ServiceOrderViews.Details details(ServiceOrder order) {
         Vehicle vehicle = vehicles.findById(order.getVehicleId())
-                .orElseThrow(() -> new NotFoundException("Veículo", order.getVehicleId()));
+                .orElseThrow(() -> new NotFoundException(NotFoundException.Resource.VEHICLE, order.getVehicleId()));
         Collaborator collaborator = order.getCollaboratorId() == null ? null : requireCollaborator(order.getCollaboratorId());
         Supplier supplier = order.getSupplierId() == null ? null : requireSupplier(order.getSupplierId());
         return new ServiceOrderViews.Details(order, vehicle, collaborator, supplier,
@@ -174,11 +174,11 @@ public class ServiceOrderService {
     }
 
     private Collaborator requireCollaborator(Long id) {
-        return collaborators.findById(id).orElseThrow(() -> new NotFoundException("Colaborador", id));
+        return collaborators.findById(id).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.COLLABORATOR, id));
     }
 
     private Supplier requireSupplier(Long id) {
-        return suppliers.findById(id).orElseThrow(() -> new NotFoundException("Fornecedor", id));
+        return suppliers.findById(id).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.SUPPLIER, id));
     }
 
     private static List<Long> ids(List<ServiceOrder> orders, Function<ServiceOrder, Long> getter) {

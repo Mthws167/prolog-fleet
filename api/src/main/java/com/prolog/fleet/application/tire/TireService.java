@@ -95,7 +95,7 @@ public class TireService {
     }
 
     private Tire require(Long id) {
-        return tires.findById(id).orElseThrow(() -> new NotFoundException("Pneu", id));
+        return tires.findById(id).orElseThrow(() -> new NotFoundException(NotFoundException.Resource.TIRE, id));
     }
 
     private TireDetails assemble(Tire tire) {
