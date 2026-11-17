@@ -67,7 +67,7 @@ class OpenApiConfig {
             if (write && !login) {
                 addIfAbsent(responses, "409", "Conflito: registro duplicado ou alterado por outra operação "
                         + "(ex.: POSITION_OCCUPIED, TIRE_ALREADY_MOUNTED, CONCURRENT_UPDATE)");
-                addIfAbsent(responses, "422", "Regra de negócio violada (ex.: AXLE_DIMENSION_MISMATCH, "
+                addIfAbsent(responses, "422", "Regra de negócio violada (ex.: AXLE_DIMENSION_MISMATCH, AXLE_UNBALANCED, "
                         + "ITEM_ALREADY_RESOLVED, SERVICE_ORDER_CLOSED, UNSUPPORTED_FILE_TYPE)");
             }
             if (login) {

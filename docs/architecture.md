@@ -91,7 +91,7 @@ main.tsx → App (QueryClientProvider, ToastProvider, RouterProvider)
 | `POST /auth/login`, `GET /auth/me` | Login, `RequireAuth` |
 | `GET /vehicle-types` | Formulário de veículo, filtro da listagem |
 | `GET/POST /vehicles`, `GET/PUT /vehicles/{id}` | Lista, cadastro/edição, detalhe |
-| `POST /vehicles/{id}/tires`, `DELETE /vehicles/{id}/tires/{tireId}` | Diagrama (modais de vincular/desvincular) |
+| `POST /vehicles/{id}/tires`, `DELETE /vehicles/{id}/tires/{tireId}`, `POST /vehicles/{id}/tires/{tireId}/replacement` | Diagrama (modais de vincular, desvincular e substituir) |
 | `POST /vehicles/{id}/photos`, `GET .../photos/{photoId}/content` | Galeria de fotos |
 | `GET/POST /tires`, `GET/PUT /tires/{id}`, `PATCH .../pressure`, `PATCH .../status` | Lista, cadastro/edição, detalhe (modais pressão/movimentar), modal de vincular |
 | `GET/POST /products`, `GET /service-types`, `GET/POST /suppliers`, `GET/POST /collaborators` | Telas de cadastro, abertura e resolução de OS |

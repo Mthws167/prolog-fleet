@@ -76,6 +76,7 @@ Credenciais locais (somente avaliação): `admin` / `Prolog@2026` (definidas por
 - Listagens paginadas: `page`, `size` (≤100), `sort` (whitelist por recurso; inválido → 400 `INVALID_SORT`), `direction`. Busca textual sempre por `Paging.containsIgnoringAccents` (ignora maiúsculas e acentos).
 - Respostas de erro de cada operação aparecem no Swagger automaticamente (`OpenApiConfig`, schema `Problem`); códigos novos entram na descrição do status correspondente.
 - Cabeçalhos de segurança: os de `/api/` vêm da API; os do SPA vêm de `web/security-headers.conf`, incluído em cada `location` do nginx que gera resposta própria (ADR-024).
+- Regras de eixo ficam no domínio e o client só as espelha para UX (`features/vehicles/axleDimension.ts`): mesma medida no eixo (ADR-021) e mesma quantidade de pneus em cada lado, aplicada no desvínculo; a troca num eixo completo é pela substituição (ADR-025).
 - Lombok apenas em entidades JPA (`infrastructure/persistence/entity`).
 - Mensagens de validação sempre em PT-BR (`spring.web.locale=pt_BR` + `locale-resolver: fixed`); não dependa do `Accept-Language`.
 

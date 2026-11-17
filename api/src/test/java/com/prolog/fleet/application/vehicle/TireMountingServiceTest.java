@@ -160,4 +160,95 @@ class TireMountingServiceTest {
         assertThat(active.getUnmountedAt()).isEqualTo(NOW);
         verify(mountings).save(active);
     }
+
+    @Test
+    void unmountCannotLeaveOneSideOfTheAxleWithoutTire() {
+        tire.markMounted();
+        TireMounting active = TireMounting.restore(9L, 1L, 2L, P111, NOW.minusSeconds(60), null);
+        when(vehicles.findById(1L)).thenReturn(Optional.of(vehicle));
+        when(mountings.findActiveByTire(2L)).thenReturn(Optional.of(active));
+        when(mountings.findActiveByVehicle(1L)).thenReturn(List.of(active,
+                TireMounting.restore(10L, 1L, 3L, P121, NOW.minusSeconds(60), null)));
+
+        assertThatThrownBy(() -> service.unmount(1L, 2L, null))
+                .isInstanceOf(BusinessRuleException.class)
+                .extracting("code").isEqualTo("AXLE_UNBALANCED");
+        verify(mountings, never()).save(any());
+        verify(tires, never()).save(any());
+        assertThat(tire.getStatus()).isEqualTo(TireStatus.IN_USE);
+    }
+
+    @Test
+    void replaceSwapsTiresInTheSamePositionClosingTheOldMountingFirst() {
+        tire.markMounted();
+        Tire replacement = Tire.restore(3L, "PN3", "Pirelli", new TireDimension(295, 80, new BigDecimal("22.5")),
+                BigDecimal.TEN, TireStatus.AVAILABLE, BigDecimal.TEN, null, null, NOW, 0L);
+        Tire sameAxle = Tire.restore(4L, "PN4", "Pirelli", new TireDimension(295, 80, new BigDecimal("22.5")),
+                BigDecimal.TEN, TireStatus.IN_USE, BigDecimal.TEN, null, null, NOW, 0L);
+        TireMounting active = TireMounting.restore(9L, 1L, 2L, P111, NOW.minusSeconds(60), null);
+        when(vehicles.findById(1L)).thenReturn(Optional.of(vehicle));
+        when(mountings.findActiveByTire(2L)).thenReturn(Optional.of(active));
+        when(mountings.findActiveByTire(3L)).thenReturn(Optional.empty());
+        when(tires.findById(2L)).thenReturn(Optional.of(tire));
+        when(tires.findById(3L)).thenReturn(Optional.of(replacement));
+        when(mountings.findActiveByVehicle(1L)).thenReturn(List.of(active,
+                TireMounting.restore(10L, 1L, 4L, P121, NOW.minusSeconds(60), null)));
+        when(tires.findAllByIds(List.of(4L))).thenReturn(List.of(sameAxle));
+
+        service.replace(1L, 2L, new Commands.ReplaceTire(3L, TireStatus.UNDER_ANALYSIS));
+
+        assertThat(tire.getStatus()).isEqualTo(TireStatus.UNDER_ANALYSIS);
+        assertThat(replacement.getStatus()).isEqualTo(TireStatus.IN_USE);
+        ArgumentCaptor<TireMounting> captor = ArgumentCaptor.forClass(TireMounting.class);
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(mountings);
+        order.verify(mountings, org.mockito.Mockito.times(2)).save(captor.capture());
+        assertThat(captor.getAllValues().get(0)).isSameAs(active);
+        assertThat(active.getUnmountedAt()).isEqualTo(NOW);
+        assertThat(captor.getAllValues().get(1).getTireId()).isEqualTo(3L);
+        assertThat(captor.getAllValues().get(1).getPosition().code()).isEqualTo("111");
+        assertThat(captor.getAllValues().get(1).getMountedAt()).isEqualTo(NOW);
+    }
+
+    @Test
+    void replaceRejectsTireWithDifferentDimensionFromTheAxle() {
+        tire.markMounted();
+        Tire replacement = Tire.restore(3L, "PN3", "Pirelli", new TireDimension(275, 80, new BigDecimal("22.5")),
+                BigDecimal.TEN, TireStatus.AVAILABLE, BigDecimal.TEN, null, null, NOW, 0L);
+        Tire sameAxle = Tire.restore(4L, "PN4", "Pirelli", new TireDimension(295, 80, new BigDecimal("22.5")),
+                BigDecimal.TEN, TireStatus.IN_USE, BigDecimal.TEN, null, null, NOW, 0L);
+        TireMounting active = TireMounting.restore(9L, 1L, 2L, P111, NOW.minusSeconds(60), null);
+        when(vehicles.findById(1L)).thenReturn(Optional.of(vehicle));
+        when(mountings.findActiveByTire(2L)).thenReturn(Optional.of(active));
+        when(mountings.findActiveByTire(3L)).thenReturn(Optional.empty());
+        when(tires.findById(2L)).thenReturn(Optional.of(tire));
+        when(tires.findById(3L)).thenReturn(Optional.of(replacement));
+        when(mountings.findActiveByVehicle(1L)).thenReturn(List.of(active,
+                TireMounting.restore(10L, 1L, 4L, P121, NOW.minusSeconds(60), null)));
+        when(tires.findAllByIds(List.of(4L))).thenReturn(List.of(sameAxle));
+
+        assertThatThrownBy(() -> service.replace(1L, 2L, new Commands.ReplaceTire(3L, null)))
+                .extracting("code").isEqualTo("AXLE_DIMENSION_MISMATCH");
+        verify(mountings, never()).save(any());
+        verify(tires, never()).save(any());
+    }
+
+    @Test
+    void replaceRejectsSameTireAndTireMountedElsewhere() {
+        when(vehicles.findById(1L)).thenReturn(Optional.of(vehicle));
+        assertThatThrownBy(() -> service.replace(1L, 2L, new Commands.ReplaceTire(2L, null)))
+                .extracting("code").isEqualTo("SAME_TIRE");
+
+        TireMounting active = TireMounting.restore(9L, 1L, 2L, P111, NOW.minusSeconds(60), null);
+        Tire elsewhere = Tire.restore(3L, "PN3", "Pirelli", new TireDimension(295, 80, new BigDecimal("22.5")),
+                BigDecimal.TEN, TireStatus.IN_USE, BigDecimal.TEN, null, null, NOW, 0L);
+        when(mountings.findActiveByTire(2L)).thenReturn(Optional.of(active));
+        when(mountings.findActiveByTire(3L)).thenReturn(Optional.of(TireMounting.restore(11L, 77L, 3L, P111, NOW, null)));
+        when(tires.findById(2L)).thenReturn(Optional.of(tire));
+        when(tires.findById(3L)).thenReturn(Optional.of(elsewhere));
+
+        assertThatThrownBy(() -> service.replace(1L, 2L, new Commands.ReplaceTire(3L, null)))
+                .isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo("TIRE_ALREADY_MOUNTED");
+        verify(mountings, never()).save(any());
+    }
 }

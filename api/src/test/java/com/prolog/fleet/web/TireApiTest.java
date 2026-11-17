@@ -55,7 +55,7 @@ class TireApiTest extends IntegrationTest {
     @Test
     void listsWithFiltersAndPagination() throws Exception {
         getJson("/api/v1/tires?status=AVAILABLE&size=100")
-                .andExpect(jsonPath("$.totalElements").value(9));
+                .andExpect(jsonPath("$.totalElements").value(7));
         getJson("/api/v1/tires?search=bridgestone&size=2")
                 .andExpect(jsonPath("$.totalElements").value(6))
                 .andExpect(jsonPath("$.totalPages").value(3));
@@ -67,7 +67,7 @@ class TireApiTest extends IntegrationTest {
 
     @Test
     void registersPressureAndMovesStatus() throws Exception {
-        long id = tireId("PN0019");
+        long id = tireId("PN0031");
         patchJson("/api/v1/tires/{id}/pressure", Map.of("pressurePsi", 104.5), id)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tire.currentPressurePsi").value(104.5))

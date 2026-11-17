@@ -45,11 +45,14 @@ class VehicleApiTest extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type.name").value("Truck"))
                 .andExpect(jsonPath("$.positions.length()").value(10))
-                .andExpect(jsonPath("$.mountedTires").value(8))
+                .andExpect(jsonPath("$.mountedTires").value(10))
                 .andExpect(jsonPath("$.positions[0].position.code").value("111"))
                 .andExpect(jsonPath("$.positions[0].position.axleType").value("FRONT"))
                 .andExpect(jsonPath("$.positions[0].tire.fireNumber").value("PN0011"))
                 .andExpect(jsonPath("$.positions[6].position.code").value("311"))
+                .andExpect(jsonPath("$.positions[6].tire.fireNumber").value("PN0019"));
+        getJson("/api/v1/vehicles/{id}", vehicleId("SCA2C19"))
+                .andExpect(jsonPath("$.mountedTires").value(0))
                 .andExpect(jsonPath("$.positions[6].tire").isEmpty());
         getJson("/api/v1/vehicles/999999").andExpect(status().isNotFound());
     }
@@ -116,10 +119,10 @@ class VehicleApiTest extends IntegrationTest {
 
     @Test
     void mountsAndUnmountsTiresRespectingPositionRules() throws Exception {
-        long truck = vehicleId("QWE4F56");
-        long available = tireId("PN0019");
+        long truck = vehicleId("SCA2C19");
+        long available = tireId("PN0031");
 
-        postJson("/api/v1/vehicles/{id}/tires", Map.of("tireId", available, "positionCode", "111"), truck)
+        postJson("/api/v1/vehicles/{id}/tires", Map.of("tireId", available, "positionCode", "111"), vehicleId("QWE4F56"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("POSITION_OCCUPIED"));
 
@@ -134,7 +137,12 @@ class VehicleApiTest extends IntegrationTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("TIRE_ALREADY_MOUNTED"));
 
-        // Eixo 3 já tem pneus 295/80 R22.5 (321, 322): pneu 275/80 R22.5 é recusado
+        // Vincular é livre, um lado por vez: o primeiro pneu do eixo 3 entra só do lado direito
+        postJson("/api/v1/vehicles/{id}/tires", Map.of("tireId", tireId("PN0032"), "positionCode", "321"), truck)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.mountedTires").value(1));
+
+        // Eixo 3 já tem pneu 295/80 R22.5 (321): pneu 275/80 R22.5 é recusado
         postJson("/api/v1/vehicles/{id}/tires", Map.of("tireId", tireId("PN0035"), "positionCode", "311"), truck)
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("AXLE_DIMENSION_MISMATCH"));
@@ -142,22 +150,78 @@ class VehicleApiTest extends IntegrationTest {
 
         postJson("/api/v1/vehicles/{id}/tires", Map.of("tireId", available, "positionCode", "311"), truck)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.mountedTires").value(9))
-                .andExpect(jsonPath("$.positions[6].tire.fireNumber").value("PN0019"))
+                .andExpect(jsonPath("$.mountedTires").value(2))
+                .andExpect(jsonPath("$.positions[6].tire.fireNumber").value("PN0031"))
                 .andExpect(jsonPath("$.positions[6].tire.status").value("IN_USE"));
 
+        // Eixo 3 com 2 pneus à esquerda e 1 à direita: tirar um da esquerda volta ao equilíbrio
+        postJson("/api/v1/vehicles/{id}/tires", Map.of("tireId", tireId("PN0033"), "positionCode", "312"), truck)
+                .andExpect(status().isCreated());
         deleteJson("/api/v1/vehicles/{id}/tires/{tireId}?destination=UNDER_ANALYSIS", truck, available)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.mountedTires").value(8));
+                .andExpect(jsonPath("$.mountedTires").value(2));
 
         getJson("/api/v1/tires/{id}", available)
                 .andExpect(jsonPath("$.tire.status").value("UNDER_ANALYSIS"))
                 .andExpect(jsonPath("$.currentMounting").isEmpty())
                 .andExpect(jsonPath("$.history[0].positionCode").value("311"))
-                .andExpect(jsonPath("$.history[0].vehiclePlate").value("QWE4F56"));
+                .andExpect(jsonPath("$.history[0].vehiclePlate").value("SCA2C19"));
 
         deleteJson("/api/v1/vehicles/{id}/tires/{tireId}", truck, available)
                 .andExpect(jsonPath("$.code").value("TIRE_NOT_ON_VEHICLE"));
+    }
+
+    @Test
+    void unmountCannotLeaveOneSideOfTheAxleWithFewerTires() throws Exception {
+        long truck = vehicleId("QWE4F56");
+        // Eixo 3 completo (311, 312, 321, 322): qualquer desvínculo deixaria um lado com menos pneus
+        deleteJson("/api/v1/vehicles/{id}/tires/{tireId}", truck, tireId("PN0019"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("AXLE_UNBALANCED"));
+        getJson("/api/v1/tires/{id}", tireId("PN0019"))
+                .andExpect(jsonPath("$.tire.status").value("IN_USE"))
+                .andExpect(jsonPath("$.currentMounting.positionCode").value("311"));
+
+        // Rodado simples: o eixo dianteiro precisa de um pneu de cada lado
+        deleteJson("/api/v1/vehicles/{id}/tires/{tireId}", truck, tireId("PN0011"))
+                .andExpect(jsonPath("$.code").value("AXLE_UNBALANCED"));
+    }
+
+    @Test
+    void replacesTireInTheSamePositionKeepingTheAxleBalanced() throws Exception {
+        long truck = vehicleId("QWE4F56");
+        long current = tireId("PN0019");
+        String url = "/api/v1/vehicles/{id}/tires/{tireId}/replacement";
+
+        postJson(url, Map.of(), truck, current)
+                .andExpect(status().isBadRequest());
+        postJson(url, Map.of("newTireId", current), truck, current)
+                .andExpect(jsonPath("$.code").value("SAME_TIRE"));
+        postJson(url, Map.of("newTireId", tireId("PN0001")), truck, current)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("TIRE_ALREADY_MOUNTED"));
+        postJson(url, Map.of("newTireId", tireId("PN0038")), truck, current)
+                .andExpect(jsonPath("$.code").value("TIRE_NOT_AVAILABLE"));
+        postJson(url, Map.of("newTireId", tireId("PN0035")), truck, current)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("AXLE_DIMENSION_MISMATCH"));
+        postJson(url, Map.of("newTireId", tireId("PN0031")), truck, tireId("PN0001"))
+                .andExpect(jsonPath("$.code").value("TIRE_NOT_ON_VEHICLE"));
+
+        postJson(url, Map.of("newTireId", tireId("PN0031"), "destination", "UNDER_ANALYSIS"), truck, current)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mountedTires").value(10))
+                .andExpect(jsonPath("$.positions[6].position.code").value("311"))
+                .andExpect(jsonPath("$.positions[6].tire.fireNumber").value("PN0031"))
+                .andExpect(jsonPath("$.positions[6].tire.status").value("IN_USE"));
+
+        getJson("/api/v1/tires/{id}", current)
+                .andExpect(jsonPath("$.tire.status").value("UNDER_ANALYSIS"))
+                .andExpect(jsonPath("$.currentMounting").isEmpty())
+                .andExpect(jsonPath("$.history[0].positionCode").value("311"));
+        getJson("/api/v1/tires/{id}", tireId("PN0031"))
+                .andExpect(jsonPath("$.currentMounting.positionCode").value("311"))
+                .andExpect(jsonPath("$.currentMounting.vehiclePlate").value("QWE4F56"));
     }
 
     @Test
@@ -166,7 +230,7 @@ class VehicleApiTest extends IntegrationTest {
         long position = id("select tire_position_id from tire_mounting where vehicle_id = ? and removed_at is null limit 1", truck);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
                         "insert into tire_mounting (vehicle_id, tire_id, tire_position_id, mounted_at) values (?, ?, ?, now())",
-                        truck, tireId("PN0020"), position))
+                        truck, tireId("PN0031"), position))
                 .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
 

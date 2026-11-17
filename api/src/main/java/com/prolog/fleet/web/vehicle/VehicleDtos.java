@@ -1,5 +1,6 @@
 package com.prolog.fleet.web.vehicle;
 
+import com.prolog.fleet.domain.tire.TireStatus;
 import com.prolog.fleet.application.vehicle.VehicleDetails;
 import com.prolog.fleet.domain.vehicle.TirePosition;
 import com.prolog.fleet.domain.vehicle.Vehicle;
@@ -56,6 +57,12 @@ public final class VehicleDtos {
             @Schema(example = "211", description = "Código da posição: eixo + lado (1 esq., 2 dir.) + índice (1 ext., 2 int.)")
             @NotBlank(message = "Posição é obrigatória")
             @Pattern(regexp = "^[1-9][12][1-9]$", message = "Código de posição inválido") String positionCode) {
+    }
+
+    public record ReplaceTireRequest(
+            @NotNull(message = "Novo pneu é obrigatório") Long newTireId,
+            @Schema(description = "Destino do pneu retirado: AVAILABLE (padrão), UNDER_ANALYSIS ou DISCARDED")
+            TireStatus destination) {
     }
 
     // ---------- Responses ----------

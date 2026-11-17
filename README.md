@@ -15,9 +15,9 @@ Gestão de frota com **veículos**, **pneus** vinculados por posição no diagra
 
    ![Diagrama de pneus do Truck com eixos, posições e pressões](docs/images/diagrama-de-pneus.jpg)
 
-4. Clique na posição **311**: como o eixo 3 já usa pneus 295/80 R22.5, só pneus dessa medida são oferecidos. Vincule um e depois desvincule escolhendo o destino (estoque, análise ou descarte).
+4. Clique em um pneu aplicado: os dois lados de um eixo precisam ter a mesma quantidade de pneus, então o desvínculo fica bloqueado e a troca é feita por **Substituir pneu**, que lista só pneus da medida do eixo e pergunta o destino do pneu que sai (estoque, análise ou descarte). Para montar um eixo do zero, use o **SCA2C19**, que está sem pneus: vincule na **311** e depois clique na **321**, que passa a oferecer só pneus da mesma medida.
 
-   ![Modal de vínculo listando só pneus da medida do eixo](docs/images/vinculo-medida-do-eixo.jpg)
+   ![Substituição de pneu listando só pneus da medida do eixo](docs/images/substituicao-de-pneu.jpg)
 
 5. **Ordens de serviço → OS #1**: fechada automaticamente quando todos os itens foram resolvidos, com custos de produtos, serviços e mão de obra. Use **Abrir OS** em um veículo para fazer o ciclo completo.
 
@@ -38,7 +38,7 @@ Gestão de frota com **veículos**, **pneus** vinculados por posição no diagra
 - **Veículo**: identificado pela placa (padrão antigo ou Mercosul). Tem marca, modelo, tipo, ano de fabricação/modelo, quilometragem, status e fotos de registro. O **tipo** (Truck, Toco, Carreta, Van, Ônibus) define o **diagrama de pneus**: eixos dianteiros/traseiros, lados e rodado simples/duplo.
 - **Posição de pneu**: segue a convenção da imagem do enunciado, `EIXO + LADO + ÍNDICE` (ex.: `111` = eixo 1, esquerdo, externo; `212` = eixo 2, esquerdo, interno).
 - **Pneu**: rastreado pelo número de fogo, com marca, dimensão (`295/80 R22.5`), custo, status e pressão (atual com data de medição e recomendada).
-- **Vínculo**: aplica um pneu **disponível** em uma posição **livre** do diagrama. Um veículo não pode ter dois pneus na mesma posição; a regra é garantida no domínio e no banco. O vínculo guarda histórico, e ao desvincular o usuário escolhe o destino do pneu (estoque, análise ou descarte).
+- **Vínculo**: aplica um pneu **disponível** em uma posição **livre** do diagrama. Um veículo não pode ter dois pneus na mesma posição; a regra é garantida no domínio e no banco. Pneus do mesmo eixo têm a mesma medida, e os dois lados do eixo, a mesma quantidade de pneus: o eixo é montado um lado por vez, mas um desvínculo não pode deixar um lado com menos pneus (a troca é feita pela substituição). O vínculo guarda histórico, e ao desvincular ou substituir o usuário escolhe o destino do pneu (estoque, análise ou descarte).
 - **OS Avulsa**: aberta para um veículo registrando a km (que atualiza o odômetro). Pode ser **interna** (responsável) ou **externa** (fornecedor com CNPJ), e tem itens com prioridade. Ao resolver um item registram-se serviços do catálogo, produtos do estoque (com baixa e custo congelado), mão de obra e observações. **Quando todos os itens estão resolvidos, a OS fecha automaticamente.** Os custos são detalhados por item e consolidados. Anexos (foto/PDF/vídeo) podem ser enviados inclusive após o fechamento.
 
 Regras completas e onde cada uma é garantida/testada: [`docs/business-rules.md`](docs/business-rules.md). As interpretações de pontos não explícitos estão no [ADR-012](docs/decisions.md#adr-012--interpretações-de-regras-não-explícitas-no-enunciado).
@@ -56,7 +56,7 @@ Base `/api/v1`. Todos (exceto login) exigem `Authorization: Bearer <token>`. Doc
 | POST | `/vehicles` | Insere veículo |
 | POST | `/tires` | Insere pneu (entra no estoque como disponível) |
 | POST | `/vehicles/{id}/tires` | Vincula pneu a uma posição (posição deve existir e estar livre; pneu disponível; mesma medida dos pneus do eixo) |
-| DELETE | `/vehicles/{id}/tires/{tireId}?destination=` | Desvincula pneu (destino: `AVAILABLE`, `UNDER_ANALYSIS`, `DISCARDED`) |
+| DELETE | `/vehicles/{id}/tires/{tireId}?destination=` | Desvincula pneu (destino: `AVAILABLE`, `UNDER_ANALYSIS`, `DISCARDED`); não pode deixar um lado do eixo com menos pneus que o outro |
 
 ### Propostos — Ordem de Serviço Avulsa (7)
 
@@ -77,6 +77,7 @@ Base `/api/v1`. Todos (exceto login) exigem `Authorization: Bearer <token>`. Doc
 | POST | `/auth/login` · GET `/auth/me` | Autenticação JWT e validação da sessão |
 | GET | `/vehicle-types` | Tipos e diagramas para cadastrar veículos e escolher posições |
 | PUT | `/vehicles/{id}` | Corrigir cadastro, ativar/inativar, atualizar km (nunca diminui) |
+| POST | `/vehicles/{id}/tires/{tireId}/replacement` | Substituir o pneu de uma posição por outro numa operação só, sem desbalancear o eixo |
 | POST | `/vehicles/{id}/photos` · GET `/vehicles/{id}/photos/{photoId}/content` | Fotos de registro do veículo |
 | GET | `/tires` · `/tires/{id}` | Estoque, escolha de pneu para vincular (filtro por medida: `width`, `aspectRatio`, `rim`), histórico de aplicações |
 | PUT | `/tires/{id}` | Corrigir cadastro do pneu |
@@ -87,7 +88,7 @@ Base `/api/v1`. Todos (exceto login) exigem `Authorization: Bearer <token>`. Doc
 | GET/POST | `/suppliers` | Fornecedores (CNPJ validado) para OS externa |
 | GET/POST | `/collaborators` | Responsáveis por OS interna |
 
-Total: **31 operações**, todas consumidas pelo client (mapa em [`docs/architecture.md` §5](docs/architecture.md)). Listagens aceitam `page`, `size` (≤ 100), `sort` e `direction`. Erros seguem RFC 7807 com `code` estável (ex.: `POSITION_OCCUPIED`), documentados no Swagger (schema `Problem`); `sort` fora da lista permitida responde 400 `INVALID_SORT`. As buscas ignoram maiúsculas e acentos ("onibus" encontra "Ônibus").
+Total: **32 operações**, todas consumidas pelo client (mapa em [`docs/architecture.md` §5](docs/architecture.md)). Listagens aceitam `page`, `size` (≤ 100), `sort` e `direction`. Erros seguem RFC 7807 com `code` estável (ex.: `POSITION_OCCUPIED`), documentados no Swagger (schema `Problem`); `sort` fora da lista permitida responde 400 `INVALID_SORT`. As buscas ignoram maiúsculas e acentos ("onibus" encontra "Ônibus").
 
 ## Tecnologias e arquitetura
 
@@ -156,8 +157,8 @@ Acesse http://localhost:5173 (o Vite faz proxy de `/api` para `:8080`). Para usa
 
 | Suíte | Comando | Cobertura |
 |---|---|---|
-| API: unitários + integração | `cd api && mvn verify` | **92 testes**: 64 unitários (regras de domínio, casos de uso com Mockito, validação de arquivos) e 28 de integração (todos os endpoints via MockMvc contra PostgreSQL real com migrations + seed; segurança: 401, 429, CORS e headers; mensagens sempre em PT-BR; resoluções simultâneas da mesma OS; busca sem acento; erros documentados no OpenAPI). JaCoCo ≈ **95% instruções / 80% branches**, relatório em `api/target/site/jacoco/index.html` |
-| Web: componentes + integração | `cd web && npm test` (cobertura: `npm run test:coverage`) | **38 testes** (≈ 79% das linhas): design system (Button, Field, Modal, DataTable, Pagination, FileDropzone, Combobox com teclado/ARIA), diagrama de pneus e fluxos com API mockada via MSW (login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu com medida do eixo, abertura e resolução de OS com fechamento automático, resolução de itens seguidos sem herdar dados; pneus: lista com filtros, cadastro com conflito de número de fogo, pressão, movimentação e medida travada em uso; cadastros: fornecedor com CNPJ inválido e duplicado, produto e colaborador) |
+| API: unitários + integração | `cd api && mvn verify` | **104 testes**: 74 unitários (regras de domínio, casos de uso com Mockito, validação de arquivos) e 30 de integração (todos os endpoints via MockMvc contra PostgreSQL real com migrations + seed; segurança: 401, 429, CORS e headers; mensagens sempre em PT-BR; resoluções simultâneas da mesma OS; busca sem acento; erros documentados no OpenAPI). JaCoCo ≈ **94% instruções / 80% branches**, relatório em `api/target/site/jacoco/index.html` |
+| Web: componentes + integração | `cd web && npm test` (cobertura: `npm run test:coverage`) | **40 testes** (≈ 80% das linhas): design system (Button, Field, Modal, DataTable, Pagination, FileDropzone, Combobox com teclado/ARIA), diagrama de pneus e fluxos com API mockada via MSW (login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu com medida do eixo, desvínculo bloqueado quando desbalanceia o eixo e substituição de pneu, abertura e resolução de OS com fechamento automático, resolução de itens seguidos sem herdar dados; pneus: lista com filtros, cadastro com conflito de número de fogo, pressão, movimentação e medida travada em uso; cadastros: fornecedor com CNPJ inválido e duplicado, produto e colaborador) |
 | E2E | stack no ar e então `cd web && npx playwright install chromium && npm run e2e` (Docker: `E2E_BASE_URL=http://localhost:3000`) | **7 cenários** contra a API real, em desktop e Pixel 7: rotas protegidas; cadastro de veículo e pneu; placa duplicada; vincular/desvincular pelo diagrama; OS do início ao fechamento automático com anexo; validação de CNPJ; responsividade sem rolagem horizontal; menu em gaveta |
 | Tudo (exceto E2E) | `./scripts/verify.sh` ou `scripts\verify.ps1` | — |
 

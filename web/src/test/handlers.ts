@@ -89,6 +89,37 @@ export const handlers = [
     vehicle.mountedTires += 1;
     return HttpResponse.json(vehicle, { status: 201 });
   }),
+  http.delete(`${API}/vehicles/:id/tires/:tireId`, ({ params, request }) => {
+    const vehicle = db.vehicles.find((v) => v.id === Number(params.id))!;
+    const slot = vehicle.positions.find((s) => s.tire?.id === Number(params.tireId));
+    if (!slot) return problem(422, 'TIRE_NOT_ON_VEHICLE', 'O pneu informado não está aplicado neste veículo');
+    // Mesma regra da API (AxleBalance): o desvínculo não pode deixar o eixo mais desbalanceado
+    const onAxle = vehicle.positions.filter((s) => s.tire && s.position.axle === slot.position.axle);
+    const left = onAxle.filter((s) => s.position.side === 'LEFT').length;
+    const right = onAxle.length - left;
+    const after = slot.position.side === 'LEFT' ? Math.abs(left - 1 - right) : Math.abs(left - (right - 1));
+    if (after > Math.abs(left - right)) {
+      return problem(422, 'AXLE_UNBALANCED', 'Os dois lados do eixo precisam ter a mesma quantidade de pneus');
+    }
+    slot.tire!.status = (new URL(request.url).searchParams.get('destination') ?? 'AVAILABLE') as Tire['status'];
+    slot.tire = null;
+    slot.mountedAt = null;
+    vehicle.mountedTires -= 1;
+    return HttpResponse.json(vehicle);
+  }),
+  http.post(`${API}/vehicles/:id/tires/:tireId/replacement`, async ({ params, request }) => {
+    const body = (await request.json()) as { newTireId: number; destination?: Tire['status'] };
+    const vehicle = db.vehicles.find((v) => v.id === Number(params.id))!;
+    const slot = vehicle.positions.find((s) => s.tire?.id === Number(params.tireId));
+    if (!slot) return problem(422, 'TIRE_NOT_ON_VEHICLE', 'O pneu informado não está aplicado neste veículo');
+    const replacement = db.tires.find((t) => t.id === body.newTireId)!;
+    if (replacement.status !== 'AVAILABLE') return problem(422, 'TIRE_NOT_AVAILABLE', 'O pneu não está disponível');
+    slot.tire!.status = body.destination ?? 'AVAILABLE';
+    replacement.status = 'IN_USE';
+    slot.tire = replacement;
+    slot.mountedAt = new Date().toISOString();
+    return HttpResponse.json(vehicle);
+  }),
 
   http.get(`${API}/tires`, ({ request }) => {
     const url = new URL(request.url);

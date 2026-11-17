@@ -52,6 +52,7 @@ Requisitos adicionais definidos pelo solicitante (tratados como obrigatórios):
 | `POST /api/v1/auth/login`, `GET /api/v1/auth/me` | Segurança: autenticação JWT. |
 | `GET /api/v1/vehicle-types` | O client precisa conhecer tipos e diagramas para cadastrar veículos e escolher posições. |
 | `PUT /api/v1/vehicles/{id}` | Corrigir dados, ativar/inativar, atualizar km. |
+| `POST /api/v1/vehicles/{id}/tires/{tireId}/replacement` | Trocar o pneu de uma posição sem deixar o eixo com um lado a menos (o desvínculo é bloqueado nesse caso, regra P13). |
 | `POST /api/v1/vehicles/{id}/photos`, `GET /api/v1/vehicles/{id}/photos/{photoId}/content` | "Fotos de registro" fazem parte do veículo. |
 | `GET /api/v1/tires`, `GET /api/v1/tires/{id}`, `PUT /api/v1/tires/{id}` | Consultar estoque, escolher pneu disponível (da medida do eixo) para vincular, corrigir cadastro. |
 | `PATCH /api/v1/tires/{id}/pressure` | "Pressão atual — última medição". |
@@ -104,8 +105,8 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | Etapa | Status | Evidência |
 |---|---|---|
 | E0–E1 | Concluída | Este documento; tokens em `web/src/styles/tokens.css` |
-| E2–E4 | Concluída | `mvn verify`: 92 testes (64 unitários + 28 integração), cobertura ≈ 94% instruções |
-| E5–E6 | Concluída | Vitest: 38 testes (componentes + integração MSW); lint e tipos sem avisos; `npm audit` sem vulnerabilidades nas dependências de produção |
+| E2–E4 | Concluída | `mvn verify`: 104 testes (74 unitários + 30 integração), cobertura ≈ 94% instruções |
+| E5–E6 | Concluída | Vitest: 40 testes (componentes + integração MSW); lint e tipos sem avisos; `npm audit` sem vulnerabilidades nas dependências de produção |
 | E7 | Concluída | Playwright: 7 cenários (desktop + mobile) contra a API real |
 | E8 | Concluída | `docker compose up -d --build` sobe db, api e web saudáveis com o seed; E2E 7/7 contra a stack Docker (`E2E_BASE_URL=http://localhost:3000`). A CI repete o mesmo fluxo |
 | E9 | Concluída | README e harness |

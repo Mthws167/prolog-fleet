@@ -13,6 +13,7 @@ import com.prolog.fleet.web.common.PageParams;
 import com.prolog.fleet.web.common.PageResponse;
 import com.prolog.fleet.web.vehicle.VehicleDtos.CreateVehicleRequest;
 import com.prolog.fleet.web.vehicle.VehicleDtos.MountTireRequest;
+import com.prolog.fleet.web.vehicle.VehicleDtos.ReplaceTireRequest;
 import com.prolog.fleet.web.vehicle.VehicleDtos.PhotoResponse;
 import com.prolog.fleet.web.vehicle.VehicleDtos.UpdateVehicleRequest;
 import com.prolog.fleet.web.vehicle.VehicleDtos.VehicleDetailsResponse;
@@ -117,6 +118,17 @@ public class VehicleController {
     public VehicleDetailsResponse unmountTire(@PathVariable Long id, @PathVariable Long tireId,
                                               @RequestParam(required = false) TireStatus destination) {
         return VehicleDetailsResponse.from(mounting.unmount(id, tireId, destination));
+    }
+
+    @PostMapping("/vehicles/{id}/tires/{tireId}/replacement")
+    @Operation(summary = "Substitui o pneu de uma posição por outro numa única operação",
+            description = "O pneu atual sai para o destino informado e o novo (disponível, com a medida do eixo) entra "
+                    + "na mesma posição. É o caminho para trocar o único pneu de um lado do eixo, que não pode ser "
+                    + "desvinculado sozinho (os dois lados precisam ter a mesma quantidade de pneus).")
+    public VehicleDetailsResponse replaceTire(@PathVariable Long id, @PathVariable Long tireId,
+                                              @Valid @RequestBody ReplaceTireRequest request) {
+        return VehicleDetailsResponse.from(mounting.replace(id, tireId,
+                new Commands.ReplaceTire(request.newTireId(), request.destination())));
     }
 
     @PostMapping(path = "/vehicles/{id}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -106,4 +106,50 @@ describe('Veículos (integração com API mockada)', () => {
     expect(await within(axle2).findByRole('radio', { name: /PN0004/ })).toBeInTheDocument();
     expect(within(axle2).getByRole('radio', { name: /PN0002/ })).toBeInTheDocument();
   });
+
+  it('bloqueia o desvínculo que deixaria um lado do eixo sem pneu e oferece a substituição', async () => {
+    // Eixo 1 completo: PN0001 (111, esquerda) e PN0002 (121, direita)
+    const vehicle = db.vehicles[0];
+    const pn0002 = db.tires.find((t) => t.fireNumber === 'PN0002')!;
+    pn0002.status = 'IN_USE';
+    Object.assign(vehicle.positions.find((s) => s.position.code === '121')!, { tire: pn0002, mountedAt: '2026-10-02T10:00:00Z' });
+    vehicle.mountedTires = 2;
+
+    authenticate();
+    renderApp('/veiculos/1');
+    await userEvent.click(await screen.findByRole('button', { name: /posição 111: pneu PN0001/ }));
+    const dialog = await screen.findByRole('dialog', { name: /Posição 111/ });
+    expect(within(dialog).getByRole('button', { name: 'Desvincular pneu' })).toBeDisabled();
+    expect(within(dialog).getByText(/precisam ter a mesma quantidade de pneus/)).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Substituir pneu' }));
+    const replace = await screen.findByRole('dialog', { name: /Substituir pneu PN0001/ });
+    expect(within(replace).getByText(/O eixo 1 usa pneus 295\/80 R22.5/)).toBeInTheDocument();
+    await userEvent.click(await within(replace).findByRole('radio', { name: /PN0003/ }));
+    expect(within(replace).queryByRole('radio', { name: /PN0004/ })).not.toBeInTheDocument();
+    await userEvent.selectOptions(within(replace).getByLabelText(/Destino do pneu PN0001/), 'UNDER_ANALYSIS');
+    await userEvent.click(within(replace).getByRole('button', { name: 'Substituir' }));
+
+    expect(await screen.findByRole('button', { name: /posição 111: pneu PN0003/ })).toBeInTheDocument();
+    expect(screen.getByText(/Pneu PN0001 substituído por PN0003/)).toBeInTheDocument();
+    expect(db.tires.find((t) => t.fireNumber === 'PN0001')?.status).toBe('UNDER_ANALYSIS');
+  });
+
+  it('permite desvincular o único pneu do eixo e substituí-lo por qualquer medida', async () => {
+    authenticate();
+    renderApp('/veiculos/1');
+    // Só o PN0001 no eixo 1: sair deixa os dois lados vazios, então o desvínculo é permitido
+    await userEvent.click(await screen.findByRole('button', { name: /posição 111: pneu PN0001/ }));
+    const dialog = await screen.findByRole('dialog', { name: /Posição 111/ });
+    expect(within(dialog).queryByText(/precisam ter a mesma quantidade de pneus/)).not.toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Substituir pneu' }));
+    const replace = await screen.findByRole('dialog', { name: /Substituir pneu PN0001/ });
+    expect(await within(replace).findByRole('radio', { name: /PN0004/ })).toBeInTheDocument();
+    await userEvent.click(within(replace).getByRole('button', { name: 'Voltar' }));
+
+    await userEvent.click(within(await screen.findByRole('dialog', { name: /Posição 111/ })).getByRole('button', { name: 'Desvincular pneu' }));
+    expect(await screen.findByRole('button', { name: /posição 111: livre/ })).toBeInTheDocument();
+    expect(db.tires.find((t) => t.fireNumber === 'PN0001')?.status).toBe('AVAILABLE');
+  });
 });

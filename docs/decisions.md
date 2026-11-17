@@ -129,6 +129,12 @@ Registradas para não "inventar" regra sem rastreabilidade (todas derivadas do t
 - **Decisão:** a API (Spring Security) define os cabeçalhos das respostas de `/api/`; o nginx define os do SPA e dos assets por um único arquivo, `security-headers.conf`, incluído só onde ele gera a resposta.
 - **Consequências:** + cada cabeçalho aparece uma vez em cada resposta (validado com `curl`); + o HTML voltou a ter `Permissions-Policy`. − quem criar uma `location` nova no nginx precisa incluir o arquivo (anotado no próprio arquivo).
 
+## ADR-025 — Lados do eixo com a mesma quantidade de pneus
+- **Contexto:** requisito do solicitante após a entrega: se existe pneu de um lado do eixo, o outro lado também precisa ter. O solicitante definiu os detalhes: os dois lados com a **mesma quantidade** (vale para rodado duplo), vínculo **um lado por vez** e troca de pneu por **substituição**. O seed tinha o eixo 3 do QWE4F56 só com o lado direito.
+- **Decisão:** a regra fica no domínio (`AxleBalance`) e é aplicada no desvínculo: ele não pode deixar o eixo mais desbalanceado do que estava (422 `AXLE_UNBALANCED`), o que ainda permite desfazer um vínculo que deixou o eixo desigual durante a montagem. Para trocar um pneu num eixo completo há `POST /vehicles/{id}/tires/{tireId}/replacement`, que encerra o vínculo atual e cria o novo na mesma posição numa transação (o antigo é gravado antes por causa do índice único da posição ativa). O modal do pneu aplicado ganhou **Substituir pneu** (lista só pneus da medida do eixo) e desabilita o desvínculo bloqueado com a explicação. Migration de seed `V1001` completa o eixo 3 do QWE4F56 com PN0019 e PN0020 (mesma medida).
+- **Alternativas:** exigir o par no vínculo (impede montar um eixo vazio, já que o vínculo é de um pneu por vez); desvínculo em par (o solicitante preferiu só a substituição); constraint no banco (a regra depende de contagem por eixo e lado, exigiria trigger).
+- **Consequências:** + a regra não deixa o eixo perder um lado depois de montado e a troca continua possível; + client e API usam a mesma conta. − um eixo pode ficar desigual enquanto está sendo montado (decisão do solicitante); − como no ADR-021, dois desvínculos simultâneos no mesmo eixo não são serializados.
+
 ## ADR-017 — Token em `sessionStorage`
 - **Decisão:** guardar o JWT em `sessionStorage` e enviar em `Authorization`.
 - **Alternativas:** cookie `HttpOnly` (melhor contra XSS, porém exige CSRF e configuração de cookie/same-site).

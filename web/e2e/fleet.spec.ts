@@ -67,18 +67,18 @@ test('cadastra veículo e pneu, vincula e desvincula pelo diagrama', async ({ pa
   await mountDialog.getByRole('button', { name: 'Vincular' }).click();
   await expect(page.getByRole('button', { name: new RegExp(`posição 111: pneu ${fireNumber}`) })).toBeVisible();
 
-  // Mesmo eixo: só pneus 225/75 R16 são oferecidos (PN0019 é 295/80 R22.5)
+  // Mesmo eixo: só pneus 225/75 R16 são oferecidos (PN0031 é 295/80 R22.5)
   await page.getByRole('button', { name: /posição 121: livre/ }).click();
   const sameAxleDialog = page.getByRole('dialog', { name: /posição 121/ });
   await expect(sameAxleDialog.getByText(/O eixo 1 usa pneus 225\/75 R16/)).toBeVisible();
-  await sameAxleDialog.getByLabel('Buscar pneu').fill('PN0019');
+  await sameAxleDialog.getByLabel('Buscar pneu').fill('PN0031');
   await expect(sameAxleDialog.getByText('Nenhum pneu 225/75 R16 disponível')).toBeVisible();
   await sameAxleDialog.getByRole('button', { name: 'Cancelar' }).click();
 
   // Desvincular enviando para análise
   await page.getByRole('button', { name: new RegExp(`posição 111: pneu ${fireNumber}`) }).click();
   const slotDialog = page.getByRole('dialog', { name: 'Posição 111' });
-  await slotDialog.getByLabel('Destino do pneu ao desvincular').selectOption('UNDER_ANALYSIS');
+  await slotDialog.getByLabel('Destino do pneu ao sair da posição').selectOption('UNDER_ANALYSIS');
   await slotDialog.getByRole('button', { name: 'Desvincular pneu' }).click();
   await expect(page.getByRole('button', { name: /posição 111: livre/ })).toBeVisible();
 

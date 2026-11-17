@@ -60,6 +60,10 @@ export const vehicleApi = {
     http
       .delete<VehicleDetails>(`/vehicles/${id}/tires/${tireId}`, { params: { destination } })
       .then((r) => r.data),
+  replaceTire: (id: number, tireId: number, newTireId: number, destination: Exclude<TireStatus, 'IN_USE'>) =>
+    http
+      .post<VehicleDetails>(`/vehicles/${id}/tires/${tireId}/replacement`, { newTireId, destination })
+      .then((r) => r.data),
   uploadPhoto: (id: number, file: File) => {
     const form = new FormData();
     form.append('file', file);

@@ -76,7 +76,7 @@ export default function VehicleDetailsPage() {
             />
           </Card>
 
-          <Card title="Diagrama de pneus" subtitle="Toque em uma posição livre para vincular ou em um pneu para ver detalhes e desvincular">
+          <Card title="Diagrama de pneus" subtitle="Toque em uma posição livre para vincular ou em um pneu para ver detalhes, substituir ou desvincular">
             <TireDiagram slots={data.positions} onSelect={(slot) => (slot.tire ? setMountedSlot(slot) : setFreeSlot(slot))} />
           </Card>
 

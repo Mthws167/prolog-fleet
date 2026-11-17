@@ -42,6 +42,8 @@ Trechos entre aspas são literais.
 | 17 | Pediu uma avaliação do que ainda melhoraria o projeto "considerando que é um teste para vaga". | Lista priorizada por impacto na avaliação, sem regras novas. |
 | 18 | "Implemente apenas as recomendações 1,2,3 e o 3 primieros de Prioridade média e o ultimo da lista" | PRs do Dependabot triados, Node e actions atualizados, README com tour e capturas, busca sem acento, erros no Swagger, `sort` → 400, cabeçalhos numa fonte só e 8 testes novos no client (ADR-023 e ADR-024). |
 | 19 | "Bloquear só produção" (escolha sobre o advisory do picomatch, que a CI barraria) | A auditoria do npm na CI bloqueia só as dependências de produção; a completa continua no log. O agente tinha tentado essa mudança antes e o controle de permissões barrou: a decisão ficou com o candidato. |
+| 20 | "se existir pneu de um lado do eixo deve ser obrigatório ter pneu do outro lado" | Antes de implementar, o agente perguntou o que o pedido não definia: como montar um eixo vazio, como trocar um pneu e o que vale no rodado duplo. |
+| 21 | Respostas: "Um lado por vez", "Só substituir", "Mesma quantidade", "Completar o eixo 3" | Desvínculo bloqueado quando desbalanceia o eixo, endpoint e modal de substituição, seed completando o eixo 3 do QWE4F56 (ADR-025, regras P13 e P14). |
 
 ## 3. Princípios que o agente adotou a partir dos pedidos
 
