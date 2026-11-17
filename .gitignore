@@ -1,0 +1,19 @@
+# Java
+api/target/
+api/data/
+*.class
+
+# Node
+web/node_modules/
+web/dist/
+web/coverage/
+web/playwright-report/
+web/test-results/
+web/*.tsbuildinfo
+
+# Ambiente
+.env
+*.log
+.DS_Store
+.idea/
+.vscode/

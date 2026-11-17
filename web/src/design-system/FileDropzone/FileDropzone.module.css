@@ -1,0 +1,40 @@
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-4);
+  border: 2px dashed var(--blue-200);
+  border-radius: var(--radius-lg);
+  background: var(--blue-50);
+  color: var(--color-primary);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.zone:hover,
+.dragging {
+  border-color: var(--color-primary);
+  background: var(--blue-100);
+}
+
+.zone:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.label {
+  font-weight: 600;
+  color: var(--blue-700);
+}
+
+.hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}

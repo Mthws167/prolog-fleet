@@ -1,0 +1,119 @@
+/*
+ * Design tokens — baseados no Manual de Identidade Visual Prolog v1.1.
+ * Azul (#0439D3) é a cor principal de interface; Azul Claro (#00EFFF) é destaque sobre fundos escuros;
+ * Laranja (#F95D00) é usado com parcimônia (o manual não recomenda em fundos de botões nem em textos);
+ * neutros apoiam layouts e o branco predomina.
+ */
+:root {
+  /* Azul (principal) */
+  --blue-900: #00133d;
+  --blue-800: #001c66;
+  --blue-700: #042688;
+  --blue-600: #042faf;
+  --blue-500: #0439d3;
+  --blue-300: #7595e2;
+  --blue-200: #bccff9;
+  --blue-100: #e5ecfe;
+  --blue-50: #f6f8ff;
+
+  /* Azul Claro (destaque) */
+  --cyan-700: #00717b;
+  --cyan-600: #009ca3;
+  --cyan-500: #00efff;
+  --cyan-200: #b9f8ff;
+  --cyan-50: #e9fffd;
+
+  /* Laranja (apoio — uso cuidadoso) */
+  --orange-800: #752e02;
+  --orange-700: #9a400b;
+  --orange-500: #f95d00;
+  --orange-100: #feeee1;
+
+  /* Neutros */
+  --gray-900: #17181d;
+  --gray-800: #232531;
+  --gray-700: #3c4252;
+  --gray-600: #495063;
+  --gray-500: #6b7085;
+  --gray-400: #9ea0af;
+  --gray-300: #d4d5da;
+  --gray-200: #e6e7eb;
+  --gray-100: #f1f2f4;
+  --gray-50: #f8f9fb;
+  --white: #ffffff;
+
+  /* Funcionais (fora da paleta da marca, necessários para estados de erro/sucesso) */
+  --red-700: #a8201a;
+  --red-600: #c62828;
+  --red-50: #fdecec;
+  --green-700: #0f6b46;
+  --green-50: #e6f6ee;
+
+  /* Semânticos */
+  --color-bg: var(--gray-50);
+  --color-surface: var(--white);
+  --color-surface-muted: var(--gray-100);
+  --color-border: var(--gray-200);
+  --color-border-strong: var(--gray-300);
+  --color-text: var(--gray-900);
+  --color-text-muted: var(--gray-600);
+  --color-text-subtle: var(--gray-500);
+  --color-primary: var(--blue-500);
+  --color-primary-hover: var(--blue-600);
+  --color-primary-active: var(--blue-700);
+  --color-primary-soft: var(--blue-100);
+  --color-nav: var(--blue-700);
+  --color-nav-strong: var(--blue-800);
+  --color-focus: var(--blue-500);
+  --color-danger: var(--red-600);
+  --color-danger-soft: var(--red-50);
+  --color-success: var(--green-700);
+  --color-success-soft: var(--green-50);
+  --color-warning: var(--orange-700);
+  --color-warning-soft: var(--orange-100);
+  --color-info: var(--cyan-700);
+  --color-info-soft: var(--cyan-50);
+
+  /* Tipografia: Prompt (títulos) e Figtree (parágrafos) */
+  --font-heading: 'Prompt', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+
+  /* Espaçamento (base 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Formas: quadrados com cantos arredondados (padrão gráfico da marca) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(23 24 29 / 0.06);
+  --shadow-md: 0 4px 16px rgb(4 38 136 / 0.08);
+  --shadow-lg: 0 16px 40px rgb(0 19 61 / 0.18);
+
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --content-max: 1280px;
+  --transition: 160ms ease;
+  --z-sticky: 10;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}

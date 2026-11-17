@@ -1,0 +1,23 @@
+# Finais de linha consistentes em qualquer SO: LF no repositório e no checkout
+# (scripts shell e arquivos usados nos containers Linux quebram com CRLF).
+* text=auto eol=lf
+
+# Scripts do Windows mantêm CRLF
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binários
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.mp4 binary
+*.mov binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.jar binary

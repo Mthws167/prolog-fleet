@@ -1,0 +1,112 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) 7fr;
+  min-height: 100dvh;
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-10);
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--blue-700), var(--blue-900));
+  color: var(--white);
+}
+
+.brandText {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+}
+
+.kicker {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan-500);
+}
+
+.headline {
+  margin-top: var(--space-3);
+  font-size: 2.25rem;
+  color: var(--white);
+}
+
+.pattern {
+  position: absolute;
+  top: 18%;
+  right: -56px;
+  width: min(320px, 60%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.formArea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  background: var(--white);
+}
+
+.formCard {
+  width: 100%;
+  max-width: 400px;
+}
+
+.mobileLogo {
+  display: none;
+  margin-bottom: var(--space-8);
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.subtitle {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.notice,
+.error {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.notice {
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+
+.error {
+  background: var(--red-50);
+  color: var(--red-700);
+}
+
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .mobileLogo {
+    display: block;
+  }
+}

@@ -1,0 +1,33 @@
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.default {
+  color: var(--gray-700);
+}
+
+.default:hover {
+  background: var(--gray-100);
+}
+
+.inverse {
+  color: var(--white);
+}
+
+.inverse:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.inverse:focus-visible {
+  outline-color: var(--cyan-500);
+}

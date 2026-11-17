@@ -1,0 +1,83 @@
+server:
+  port: ${SERVER_PORT:8080}
+  # Respeita X-Forwarded-* apenas de proxies internos (nginx do docker compose)
+  forward-headers-strategy: native
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: prolog-fleet-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fleet}
+    username: ${DB_USERNAME:fleet}
+    password: ${DB_PASSWORD:fleet}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+        jdbc.time_zone: UTC
+  flyway:
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/seed}
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
+  jackson:
+    default-property-inclusion: always
+    deserialization:
+      fail-on-unknown-properties: true
+  web:
+    # Mensagens de validação sempre em PT-BR, independente do Accept-Language do client
+    locale: pt_BR
+    locale-resolver: fixed
+  mvc:
+    problemdetails:
+      # Desligado: o GlobalExceptionHandler já produz RFC 7807 com "code" e "errors" padronizados
+      enabled: false
+
+app:
+  storage:
+    path: ${APP_STORAGE_PATH:./data/uploads}
+  upload:
+    photo-max-size: 5MB
+    attachment-max-size: 25MB
+  security:
+    jwt-secret: ${APP_JWT_SECRET:}
+    token-ttl: ${APP_TOKEN_TTL:PT8H}
+    allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+    public-api-docs: ${APP_PUBLIC_API_DOCS:true}
+    admin:
+      username: ${APP_ADMIN_USERNAME:}
+      password: ${APP_ADMIN_PASSWORD:}
+      name: ${APP_ADMIN_NAME:Administrador}
+    login-rate-limit:
+      max-attempts: ${APP_LOGIN_MAX_ATTEMPTS:10}
+      window: ${APP_LOGIN_WINDOW:PT1M}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+logging:
+  level:
+    org.hibernate.SQL: WARN

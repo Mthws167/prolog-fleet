@@ -1,0 +1,21 @@
+/** Chaves centralizadas do React Query (invalidação previsível após mutações). */
+export const queryKeys = {
+  me: ['auth', 'me'] as const,
+  vehicleTypes: ['vehicle-types'] as const,
+  vehicles: (params?: object) => ['vehicles', 'list', params ?? {}] as const,
+  vehicle: (id: number) => ['vehicles', 'detail', id] as const,
+  vehiclesAll: ['vehicles'] as const,
+  tires: (params?: object) => ['tires', 'list', params ?? {}] as const,
+  tire: (id: number) => ['tires', 'detail', id] as const,
+  tiresAll: ['tires'] as const,
+  serviceOrders: (params?: object) => ['service-orders', 'list', params ?? {}] as const,
+  serviceOrder: (id: number) => ['service-orders', 'detail', id] as const,
+  serviceOrdersAll: ['service-orders'] as const,
+  products: (params?: object) => ['products', params ?? {}] as const,
+  productsAll: ['products'] as const,
+  serviceTypes: ['service-types'] as const,
+  suppliers: (params?: object) => ['suppliers', params ?? {}] as const,
+  suppliersAll: ['suppliers'] as const,
+  collaborators: (params?: object) => ['collaborators', params ?? {}] as const,
+  collaboratorsAll: ['collaborators'] as const,
+};
