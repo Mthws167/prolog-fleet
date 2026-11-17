@@ -1,6 +1,33 @@
 # Prolog Frota — Teste Prático Full Stack (Pleno)
 
+[![CI](https://github.com/Mthws167/prolog-fleet/actions/workflows/ci.yml/badge.svg)](https://github.com/Mthws167/prolog-fleet/actions/workflows/ci.yml)
+
 Gestão de frota com **veículos**, **pneus** vinculados por posição no diagrama do veículo e **Ordens de Serviço Avulsas** com itens, serviços, produtos do estoque, custos e anexos.
+
+## Tour de 5 minutos
+
+1. Suba tudo com `docker compose up -d --build` e acesse **http://localhost:3000** (`admin` / `Prolog@2026`). O banco já vem com dados de demonstração.
+2. **Painel**: visão geral da frota e das OS abertas.
+
+   ![Painel com indicadores da frota e OS abertas](docs/images/painel.jpg)
+
+3. **Veículos → QWE4F56**: o diagrama mostra cada posição no padrão do enunciado (`111`, `212`...). Posições livres aparecem tracejadas.
+
+   ![Diagrama de pneus do Truck com eixos, posições e pressões](docs/images/diagrama-de-pneus.jpg)
+
+4. Clique na posição **311**: como o eixo 3 já usa pneus 295/80 R22.5, só pneus dessa medida são oferecidos. Vincule um e depois desvincule escolhendo o destino (estoque, análise ou descarte).
+
+   ![Modal de vínculo listando só pneus da medida do eixo](docs/images/vinculo-medida-do-eixo.jpg)
+
+5. **Ordens de serviço → OS #1**: fechada automaticamente quando todos os itens foram resolvidos, com custos de produtos, serviços e mão de obra. Use **Abrir OS** em um veículo para fazer o ciclo completo.
+
+   ![OS fechada automaticamente com custos consolidados](docs/images/os-fechada.jpg)
+
+6. **No celular** (ou com a janela estreita): menu em gaveta, tabelas em cartões e o diagrama ajustado à tela.
+
+   <img src="docs/images/celular-diagrama.jpg" alt="Diagrama de pneus no celular" width="300">
+
+7. **API**: Swagger em **http://localhost:8080/swagger-ui.html**, com as respostas de erro de cada operação documentadas (schema `Problem`).
 
 ## Caminho escolhido
 
@@ -60,7 +87,7 @@ Base `/api/v1`. Todos (exceto login) exigem `Authorization: Bearer <token>`. Doc
 | GET/POST | `/suppliers` | Fornecedores (CNPJ validado) para OS externa |
 | GET/POST | `/collaborators` | Responsáveis por OS interna |
 
-Total: **31 operações**, todas consumidas pelo client (mapa em [`docs/architecture.md` §5](docs/architecture.md)). Listagens aceitam `page`, `size` (≤ 100), `sort` e `direction`. Erros seguem RFC 7807 com `code` estável (ex.: `POSITION_OCCUPIED`).
+Total: **31 operações**, todas consumidas pelo client (mapa em [`docs/architecture.md` §5](docs/architecture.md)). Listagens aceitam `page`, `size` (≤ 100), `sort` e `direction`. Erros seguem RFC 7807 com `code` estável (ex.: `POSITION_OCCUPIED`), documentados no Swagger (schema `Problem`); `sort` fora da lista permitida responde 400 `INVALID_SORT`. As buscas ignoram maiúsculas e acentos ("onibus" encontra "Ônibus").
 
 ## Tecnologias e arquitetura
 
@@ -111,7 +138,7 @@ docker compose down -v
 
 ### Opção 2: sem Docker (desenvolvimento)
 
-Pré-requisitos: JDK 21+, Maven 3.9+, Node 20+.
+Pré-requisitos: JDK 21+, Maven 3.9+, Node 22+ (a CI e o Docker usam o Node 24 LTS).
 
 ```bash
 cd api && mvn spring-boot:test-run -Dspring-boot.run.main-class=com.prolog.fleet.LocalDevApplication
@@ -129,8 +156,8 @@ Acesse http://localhost:5173 (o Vite faz proxy de `/api` para `:8080`). Para usa
 
 | Suíte | Comando | Cobertura |
 |---|---|---|
-| API: unitários + integração | `cd api && mvn verify` | **90 testes**: 64 unitários (regras de domínio, casos de uso com Mockito, validação de arquivos) e 26 de integração (todos os endpoints via MockMvc contra PostgreSQL real com migrations + seed; segurança: 401, 429, CORS e headers; mensagens sempre em PT-BR; resoluções simultâneas da mesma OS). JaCoCo ≈ **94% instruções / 79% branches**, relatório em `api/target/site/jacoco/index.html` |
-| Web: componentes + integração | `cd web && npm test` (cobertura: `npm run test:coverage`) | **30 testes**: design system (Button, Field, Modal, DataTable, Pagination, FileDropzone, Combobox com teclado/ARIA), diagrama de pneus e fluxos com API mockada via MSW (login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu com medida do eixo, abertura e resolução de OS com fechamento automático, resolução de itens seguidos sem herdar dados) |
+| API: unitários + integração | `cd api && mvn verify` | **92 testes**: 64 unitários (regras de domínio, casos de uso com Mockito, validação de arquivos) e 28 de integração (todos os endpoints via MockMvc contra PostgreSQL real com migrations + seed; segurança: 401, 429, CORS e headers; mensagens sempre em PT-BR; resoluções simultâneas da mesma OS; busca sem acento; erros documentados no OpenAPI). JaCoCo ≈ **95% instruções / 80% branches**, relatório em `api/target/site/jacoco/index.html` |
+| Web: componentes + integração | `cd web && npm test` (cobertura: `npm run test:coverage`) | **38 testes** (≈ 79% das linhas): design system (Button, Field, Modal, DataTable, Pagination, FileDropzone, Combobox com teclado/ARIA), diagrama de pneus e fluxos com API mockada via MSW (login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu com medida do eixo, abertura e resolução de OS com fechamento automático, resolução de itens seguidos sem herdar dados; pneus: lista com filtros, cadastro com conflito de número de fogo, pressão, movimentação e medida travada em uso; cadastros: fornecedor com CNPJ inválido e duplicado, produto e colaborador) |
 | E2E | stack no ar e então `cd web && npx playwright install chromium && npm run e2e` (Docker: `E2E_BASE_URL=http://localhost:3000`) | **7 cenários** contra a API real, em desktop e Pixel 7: rotas protegidas; cadastro de veículo e pneu; placa duplicada; vincular/desvincular pelo diagrama; OS do início ao fechamento automático com anexo; validação de CNPJ; responsividade sem rolagem horizontal; menu em gaveta |
 | Tudo (exceto E2E) | `./scripts/verify.sh` ou `scripts\verify.ps1` | — |
 
@@ -151,4 +178,4 @@ O harness é agnóstico de ferramenta:
 - [`docs/architecture.md`](docs/architecture.md), [`docs/domain.md`](docs/domain.md), [`docs/business-rules.md`](docs/business-rules.md), [`docs/spec.md`](docs/spec.md), [`docs/decisions.md`](docs/decisions.md), [`docs/ai-usage.md`](docs/ai-usage.md) e [`docs/memory.md`](docs/memory.md) (memória de armadilhas conhecidas).
 - [`.agents/skills`](.agents/skills): procedimentos reutilizáveis (novo endpoint, nova tela, migration, verificação).
 - [`.agents/agents`](.agents/agents): revisores especializados de back-end, front-end, segurança e documentação.
-- Automação de qualidade: `scripts/verify.*`, hook `pre-commit` (ative com `git config core.hooksPath .githooks`), CI com `npm audit` e revisão de dependências em PRs, e Dependabot semanal (Maven, npm, Docker e Actions).
+- Automação de qualidade: `scripts/verify.*`, hook `pre-commit` (ative com `git config core.hooksPath .githooks`), CI com `npm audit` (bloqueante nas dependências de produção, informativo nas de desenvolvimento) e revisão de dependências em PRs, e Dependabot semanal (Maven, npm, Docker e Actions).

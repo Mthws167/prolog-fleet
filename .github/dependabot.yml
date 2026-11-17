@@ -23,6 +23,8 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Fixado em 2.13.3 para manter set-cookie-parser deduplicado (ver docs/memory.md, MAX_PATH no Windows)
+      - dependency-name: "msw"
     groups:
       testing:
         patterns: ["vitest", "@vitest/*", "@testing-library/*", "msw", "@playwright/test", "jsdom"]
@@ -33,6 +35,10 @@ updates:
     directory: /api
     schedule:
       interval: weekly
+    # A versão do Java (21 LTS) é decisão do projeto: build e runtime mudam juntos, numa migração planejada
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /web

@@ -39,6 +39,9 @@ Trechos entre aspas são literais.
 | 14 | "Sim, corrigir" | Correções da seção 4 e ADR-022, revalidadas com a suíte da API, `docker compose up --wait` e E2E contra o Docker. |
 | 15 | "Rode o projeto localmente via docker e faça a validação/teste E2E do projeto pelo chrome" | Validação manual de todos os fluxos no Chrome contra o Docker; 1 bug encontrado no client (seção 4). |
 | 16 | "Sim, corrigir" | Modal de resolução corrigido; teste reproduzido primeiro no E2E (falhou no build antigo) e revalidado no Chrome. |
+| 17 | Pediu uma avaliação do que ainda melhoraria o projeto "considerando que é um teste para vaga". | Lista priorizada por impacto na avaliação, sem regras novas. |
+| 18 | "Implemente apenas as recomendações 1,2,3 e o 3 primieros de Prioridade média e o ultimo da lista" | PRs do Dependabot triados, Node e actions atualizados, README com tour e capturas, busca sem acento, erros no Swagger, `sort` → 400, cabeçalhos numa fonte só e 8 testes novos no client (ADR-023 e ADR-024). |
+| 19 | "Bloquear só produção" (escolha sobre o advisory do picomatch, que a CI barraria) | A auditoria do npm na CI bloqueia só as dependências de produção; a completa continua no log. O agente tinha tentado essa mudança antes e o controle de permissões barrou: a decisão ficou com o candidato. |
 
 ## 3. Princípios que o agente adotou a partir dos pedidos
 
@@ -92,10 +95,10 @@ O agente rodou todas as suítes e um roteiro exploratório contra a API em execu
 
 | Verificação | Resultado |
 |---|---|
-| `mvn verify` (64 unitários + 26 de integração com PostgreSQL real) | 90/90 ✔ — cobertura JaCoCo ≈ 94% instruções / 79% branches |
+| `mvn verify` (64 unitários + 28 de integração com PostgreSQL real) | 92/92 ✔ — cobertura JaCoCo ≈ 95% instruções / 80% branches |
 | Smoke test HTTP na API rodando (login, listas, detalhe, 401, Swagger, rate limit 429) | ✔ |
 | `npm run lint` (0 avisos), `npm run typecheck`, `npm run build` | ✔ |
-| Vitest (componentes + integração com MSW) | 30/30 ✔ — cobertura ≈ 59% das linhas |
+| Vitest (componentes + integração com MSW) | 38/38 ✔ — cobertura ≈ 79% das linhas |
 | Playwright contra a stack real (desktop + Pixel 7) | 7/7 ✔ |
 | Inspeção visual (desktop e 375px) | ✔ |
 | `docker compose up -d --build` | ✔ db, api e web saudáveis; Playwright 7/7 contra a stack Docker (`:3000`). A primeira tentativa falhou porque a API local ainda ocupava a porta 8080 (seção 4). Após a correção do healthcheck, `docker compose up --build --wait` (o mesmo comando da CI) sobe os três containers saudáveis e o E2E passa 7/7. |

@@ -104,8 +104,8 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | Etapa | Status | Evidência |
 |---|---|---|
 | E0–E1 | Concluída | Este documento; tokens em `web/src/styles/tokens.css` |
-| E2–E4 | Concluída | `mvn verify`: 90 testes (64 unitários + 26 integração), cobertura ≈ 94% instruções |
-| E5–E6 | Concluída | Vitest: 30 testes (componentes + integração MSW); lint e tipos sem avisos; `npm audit` sem vulnerabilidades |
+| E2–E4 | Concluída | `mvn verify`: 92 testes (64 unitários + 28 integração), cobertura ≈ 94% instruções |
+| E5–E6 | Concluída | Vitest: 38 testes (componentes + integração MSW); lint e tipos sem avisos; `npm audit` sem vulnerabilidades nas dependências de produção |
 | E7 | Concluída | Playwright: 7 cenários (desktop + mobile) contra a API real |
 | E8 | Concluída | `docker compose up -d --build` sobe db, api e web saudáveis com o seed; E2E 7/7 contra a stack Docker (`E2E_BASE_URL=http://localhost:3000`). A CI repete o mesmo fluxo |
 | E9 | Concluída | README e harness |
@@ -120,3 +120,4 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | 2026-11-16 | Nova regra: pneus do mesmo eixo com a mesma medida; modal de vínculo filtra pela medida do eixo; medida de pneu em uso bloqueada (ADR-021) | Requisito do solicitante após a entrega |
 | 2026-11-17 | Varredura de bugs: healthcheck do web (IPv6), bloqueio da OS ao alterar itens (ADR-022), senha do admin sincronizada com o ambiente, Dependabot sem saltos major de bibliotecas | Achados provados por teste, log da CI do GitHub ou reprodução |
 | 2026-11-17 | Validação manual no Chrome contra o Docker; correção do modal de resolução de item (formulário remontado por item) e cenário E2E reordenado para cobrir o caso | Bug encontrado na validação, reproduzido só no navegador real |
+| 2026-11-17 | Acabamento para a entrega: Node 24 LTS e actions atuais na CI/Docker, PRs do Dependabot triados, README com selo, capturas e tour, busca sem acento (ADR-023), erros no Swagger e `sort` inválido → 400, cabeçalhos numa fonte só (ADR-024), testes do client para pneus e cadastros | Avaliação das melhorias de maior impacto para quem avalia o repositório |

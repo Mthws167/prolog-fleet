@@ -1,8 +1,11 @@
 package com.prolog.fleet.infrastructure.persistence.adapter;
 
-import com.prolog.fleet.domain.shared.BusinessRuleException;
+import com.prolog.fleet.domain.shared.InvalidQueryException;
 import com.prolog.fleet.domain.shared.PageQuery;
 import com.prolog.fleet.domain.shared.PageResult;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,7 +27,7 @@ final class Paging {
         String sortKey = query.sort() == null || query.sort().isBlank() ? defaultSort : query.sort();
         String property = allowedSorts.get(sortKey);
         if (property == null) {
-            throw new BusinessRuleException("INVALID_SORT",
+            throw new InvalidQueryException("INVALID_SORT",
                     "Ordenação inválida. Use um de: " + String.join(", ", allowedSorts.keySet()));
         }
         Sort sort = Sort.by(query.ascending() ? Sort.Direction.ASC : Sort.Direction.DESC, property)
@@ -35,6 +38,16 @@ final class Paging {
     static <E, D> PageResult<D> toResult(Page<E> page, Function<E, D> mapper) {
         return new PageResult<>(page.getContent().stream().map(mapper).toList(), page.getNumber(), page.getSize(),
                 page.getTotalElements());
+    }
+
+    /**
+     * Busca "contém" sem diferenciar maiúsculas nem acentos ("onibus" encontra "Ônibus"). Usa a extensão
+     * {@code unaccent} do PostgreSQL nos dois lados da comparação (migration V3).
+     */
+    static Predicate containsIgnoringAccents(CriteriaBuilder cb, Expression<String> field, String search) {
+        Expression<String> value = cb.function("unaccent", String.class, cb.lower(field));
+        Expression<String> pattern = cb.function("unaccent", String.class, cb.literal(likePattern(search)));
+        return cb.like(value, pattern, ESCAPE);
     }
 
     /** Padrão LIKE em minúsculas com curingas escapados (busca "contém"). */

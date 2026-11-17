@@ -63,7 +63,7 @@ app_user
 | Upload malicioso | Tipo detectado por **magic bytes** (whitelist), limite de tamanho, nome sanitizado, arquivo salvo com UUID fora de pasta pública, download com `Content-Disposition`, `nosniff` e `CSP: sandbox` |
 | Injeção SQL | Somente JPA/Criteria com parâmetros; `LIKE` com curingas escapados; ordenação por whitelist |
 | Vazamento de detalhes | RFC 7807 sem stack trace; `server.error.include-*=never`; actuator só `health` |
-| Clickjacking/XSS | `X-Frame-Options: DENY`, CSP restritiva no nginx, `Referrer-Policy: no-referrer`, React escapa conteúdo |
+| Clickjacking/XSS | `X-Frame-Options: DENY`, CSP restritiva no nginx, `Referrer-Policy: no-referrer`, React escapa conteúdo. Uma fonte por tipo de resposta: API em `/api/`, nginx (`security-headers.conf`) no SPA (ADR-024) |
 | CSRF | Não se aplica: API stateless com Bearer no header (sem cookies) |
 | Concorrência | Lock otimista (`@Version`) + índices únicos parciais → 409; adicionar ou resolver itens bloqueia a OS (`SELECT ... FOR UPDATE`), serializando alterações simultâneas (ADR-022) |
 | Segredos | Somente variáveis de ambiente; admin criado no boot a partir de `APP_ADMIN_*` |
@@ -105,5 +105,5 @@ main.tsx → App (QueryClientProvider, ToastProvider, RouterProvider)
 | Unitário (API) | JUnit 5 + AssertJ + Mockito | Invariantes do domínio, casos de uso com portas mockadas, detecção de tipo de arquivo |
 | Integração (API) | Spring Boot Test + MockMvc + **PostgreSQL real embarcado (zonky)**, banco restaurado a cada teste | Todos os endpoints, segurança (401/429/CORS/headers), migrations + seed, constraints do banco |
 | Componente (web) | Vitest + Testing Library | Design system (Button, Field, Modal, DataTable, Pagination, FileDropzone, Combobox), TireDiagram |
-| Integração (web) | Vitest + MSW (API em memória) | Login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu, abertura e resolução de OS |
+| Integração (web) | Vitest + MSW (API em memória) | Login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu, abertura e resolução de OS, pneus (cadastro, pressão, movimentação, medida travada) e cadastros de apoio |
 | E2E | Playwright (desktop + Pixel 7) contra stack real | Fluxos ponta a ponta e ausência de quebra/rolagem horizontal no celular |

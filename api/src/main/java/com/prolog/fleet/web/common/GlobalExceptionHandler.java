@@ -2,6 +2,7 @@ package com.prolog.fleet.web.common;
 
 import com.prolog.fleet.application.auth.InvalidCredentialsException;
 import com.prolog.fleet.domain.shared.BusinessRuleException;
+import com.prolog.fleet.domain.shared.InvalidQueryException;
 import com.prolog.fleet.domain.shared.ConflictException;
 import com.prolog.fleet.domain.shared.DomainException;
 import com.prolog.fleet.domain.shared.NotFoundException;
@@ -51,6 +52,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessRuleException.class)
     ProblemDetail businessRule(BusinessRuleException ex) {
         return problem(HttpStatus.UNPROCESSABLE_ENTITY, ex);
+    }
+
+    /** Parâmetro de consulta inválido (ex.: ordenação fora da lista permitida). */
+    @ExceptionHandler(InvalidQueryException.class)
+    ProblemDetail invalidQuery(InvalidQueryException ex) {
+        return problem(HttpStatus.BAD_REQUEST, ex);
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)

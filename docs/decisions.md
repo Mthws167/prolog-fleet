@@ -94,7 +94,7 @@ Registradas para não "inventar" regra sem rastreabilidade (todas derivadas do t
 - **Contexto:** a revisão pós-entrega (`npm audit`) apontou vulnerabilidades em React Router 6 (moderada), Zod 3 (alta) e Vite 5/Vitest 2 (críticas, só em desenvolvimento); a linha 3.x do Spring Boot saiu do suporte gratuito em 2026.
 - **Decisão:** atualizar para Spring Boot 4.1.2 (Spring 7, Jackson 3, starters modulares `webmvc`/`flyway`/`webmvc-test`, springdoc 3.2, zonky 2.8), React Router 7.18, Zod 4.6, @hookform/resolvers 5.9, Vite 6.4 e Vitest 4.1 — sempre versões publicadas há mais de duas semanas. MSW fixado em 2.13.3 para deduplicar `set-cookie-parser` com o React Router. CI passa a rodar `npm audit --audit-level=high` e `dependency-review-action` em PRs; Dependabot semanal para Maven, npm, Docker e Actions.
 - **Alternativas:** ficar no Boot 3.5 (também fora do suporte gratuito); OWASP Dependency-Check no Maven (lento e exige chave da NVD).
-- **Consequências:** + 0 vulnerabilidades conhecidas e versões suportadas; + atualizações contínuas e revisáveis. − migração de major (imports de teste e Jackson mudaram de pacote; Zod 4 separou tipos de entrada e saída dos formulários).
+- **Consequências:** + 0 vulnerabilidades conhecidas e versões suportadas; + atualizações contínuas e revisáveis. Em nov/2026, por decisão do candidato, a auditoria passou a bloquear só as dependências de produção (`--omit=dev`): um advisory sem versão corrigida em ferramenta de build (GHSA-fc5q-39xc-vjpf, picomatch) travaria a CI sem risco para quem usa a aplicação; a auditoria completa continua no log, sem bloquear. − migração de major (imports de teste e Jackson mudaram de pacote; Zod 4 separou tipos de entrada e saída dos formulários).
 
 ## ADR-019 — Seletores com busca no servidor (Combobox)
 - **Contexto:** a abertura de OS e a resolução de item carregavam veículos, responsáveis, fornecedores e produtos em `<select>` com até 100 registros: com a frota crescendo, o 101º ficaria inalcançável.
@@ -117,6 +117,17 @@ Registradas para não "inventar" regra sem rastreabilidade (todas derivadas do t
 - **Decisão:** `addItem` e `resolveItem` carregam a OS com `SELECT ... FOR UPDATE` (`findByIdForUpdate`). Alterações na mesma OS rodam em sequência; a segunda lê o que a primeira gravou e fecha a OS ou recusa o item já resolvido (422). Falhas de lock (deadlock ou timeout do banco) viram 409 `CONCURRENT_UPDATE`.
 - **Alternativas:** `@Version` no item (não resolve o fechamento, pois cada transação altera um item diferente); forçar incremento de versão da OS (detecta, mas devolve 409 para uma operação válida que só precisava esperar).
 - **Consequências:** + O5 e O6 garantidas também sob concorrência, sem erro para o usuário; + teste de regressão que falha sem o bloqueio. − alterações na mesma OS esperam umas pelas outras (transações curtas; OS diferentes não se afetam).
+
+## ADR-023 — Busca sem acento e migrations depois do seed
+- **Contexto:** o sistema é em português; buscar "onibus" ou "joao" não encontrava "Ônibus" ou "João".
+- **Decisão:** extensão `unaccent` do PostgreSQL (migration V3) e um único helper, `Paging.containsIgnoringAccents`, que compara `unaccent(lower(coluna)) LIKE unaccent(padrão)` com curingas escapados; usado em todas as buscas textuais. Como o seed é `V1000`, migrations novas chegam "antes" dele em bancos já criados, então o Flyway roda com `out-of-order`.
+- **Alternativas:** colunas normalizadas (mais escrita e risco de divergência); `ILIKE` (resolve maiúsculas, não acentos).
+- **Consequências:** + busca natural para o usuário; + upgrade de bancos existentes sem recriar volume (validado no Docker). − o `LIKE` com função não usa índice B-tree (com volume grande, índice trigram `pg_trgm`); − `CREATE EXTENSION` exige permissão no banco.
+
+## ADR-024 — Cabeçalhos de segurança: uma fonte por tipo de resposta
+- **Contexto:** o nginx declarava os cabeçalhos no nível `server`, herdados por `/api/`: as respostas da API chegavam com `nosniff` e CSP duplicados. Além disso, como `location /` declara os próprios `add_header`, ela não herdava o `Permissions-Policy` do `server`.
+- **Decisão:** a API (Spring Security) define os cabeçalhos das respostas de `/api/`; o nginx define os do SPA e dos assets por um único arquivo, `security-headers.conf`, incluído só onde ele gera a resposta.
+- **Consequências:** + cada cabeçalho aparece uma vez em cada resposta (validado com `curl`); + o HTML voltou a ter `Permissions-Policy`. − quem criar uma `location` nova no nginx precisa incluir o arquivo (anotado no próprio arquivo).
 
 ## ADR-017 — Token em `sessionStorage`
 - **Decisão:** guardar o JWT em `sessionStorage` e enviar em `Authorization`.

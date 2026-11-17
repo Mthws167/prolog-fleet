@@ -23,6 +23,9 @@ spring:
         jdbc.time_zone: UTC
   flyway:
     locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/seed}
+    # O seed usa V1000 para ficar depois do schema; migrations novas (V3, V4...) chegam "antes" dele em bancos
+    # que já existem. out-of-order permite aplicá-las nesses bancos sem recriar o volume.
+    out-of-order: true
   servlet:
     multipart:
       max-file-size: 25MB

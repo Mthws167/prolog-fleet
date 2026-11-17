@@ -77,10 +77,9 @@ class TirePersistenceAdapter implements TireRepository {
         Specification<TireEntity> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (filter.search() != null && !filter.search().isBlank()) {
-                String pattern = Paging.likePattern(filter.search());
                 predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("fireNumber")), pattern, Paging.ESCAPE),
-                        cb.like(cb.lower(root.get("brand")), pattern, Paging.ESCAPE)));
+                        Paging.containsIgnoringAccents(cb, root.get("fireNumber"), filter.search()),
+                        Paging.containsIgnoringAccents(cb, root.get("brand"), filter.search())));
             }
             if (filter.status() != null) {
                 predicates.add(cb.equal(root.get("status"), filter.status().name()));

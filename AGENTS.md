@@ -73,7 +73,9 @@ Credenciais locais (somente avaliação): `admin` / `Prolog@2026` (definidas por
 - DTOs são `record`s com Bean Validation (400 com `errors[]`). Respostas de erro sempre RFC 7807 via `GlobalExceptionHandler`.
 - Schema só muda por **nova** migration Flyway (`V{n}__descricao.sql`); nunca edite migration já aplicada. `ddl-auto=validate` garante que entidade e schema batem.
 - Restrições críticas também no banco (CHECK, UNIQUE, índices únicos parciais).
-- Listagens paginadas: `page`, `size` (≤100), `sort` (whitelist por recurso), `direction`.
+- Listagens paginadas: `page`, `size` (≤100), `sort` (whitelist por recurso; inválido → 400 `INVALID_SORT`), `direction`. Busca textual sempre por `Paging.containsIgnoringAccents` (ignora maiúsculas e acentos).
+- Respostas de erro de cada operação aparecem no Swagger automaticamente (`OpenApiConfig`, schema `Problem`); códigos novos entram na descrição do status correspondente.
+- Cabeçalhos de segurança: os de `/api/` vêm da API; os do SPA vêm de `web/security-headers.conf`, incluído em cada `location` do nginx que gera resposta própria (ADR-024).
 - Lombok apenas em entidades JPA (`infrastructure/persistence/entity`).
 - Mensagens de validação sempre em PT-BR (`spring.web.locale=pt_BR` + `locale-resolver: fixed`); não dependa do `Accept-Language`.
 
@@ -91,7 +93,7 @@ Credenciais locais (somente avaliação): `admin` / `Prolog@2026` (definidas por
 - Não editar migrations existentes, não usar `ddl-auto=update/create`, não desabilitar `validate`.
 - Não enfraquecer a segurança: não liberar rotas em `SecurityConfig`, não versionar segredos reais, não guardar token em `localStorage`, não confiar em `Content-Type`/extensão de upload (use `FileTypeDetector`).
 - Não remover nem afrouxar testes para "passar o build"; teste quebrado = corrigir causa ou atualizar a expectativa justificando.
-- Não adicionar dependência sem registrar o motivo em `docs/decisions.md`, nem introduzir versão com vulnerabilidade alta/crítica (`npm audit --audit-level=high` roda na CI; Dependabot mantém as atualizações).
+- Não adicionar dependência sem registrar o motivo em `docs/decisions.md`, nem introduzir versão com vulnerabilidade alta/crítica (na CI, `npm audit --omit=dev --audit-level=high` bloqueia as dependências de produção e a auditoria completa roda sem bloquear; Dependabot mantém as atualizações).
 - Não alterar `.github/workflows`, `docker-compose.yml` ou Dockerfiles sem rodar a verificação correspondente.
 - Não fazer push, publicar pacotes ou executar ações destrutivas no banco sem pedido explícito.
 

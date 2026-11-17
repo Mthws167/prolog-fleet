@@ -57,6 +57,20 @@ class SecurityAndCatalogApiTest extends IntegrationTest {
     }
 
     @Test
+    void openApiDocumentsStandardErrors() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.components.schemas.Problem.properties.code").exists())
+                .andExpect(jsonPath("$.components.schemas.Problem.properties.errors").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/vehicles/{id}/tires'].post.responses['409']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/vehicles/{id}/tires'].post.responses['422']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/vehicles/{id}'].get.responses['404']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/vehicles'].get.responses['400'].description")
+                        .value(org.hamcrest.Matchers.containsString("INVALID_SORT")))
+                .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post.responses['429']").exists());
+    }
+
+    @Test
     void corsAllowsOnlyConfiguredOrigins() throws Exception {
         mvc.perform(options("/api/v1/vehicles").header("Origin", "http://localhost:5173")
                         .header("Access-Control-Request-Method", "GET"))
@@ -89,5 +103,17 @@ class SecurityAndCatalogApiTest extends IntegrationTest {
         postJson("/api/v1/collaborators", Map.of("name", "Paula Reis", "role", "MECHANIC"))
                 .andExpect(status().isCreated());
         getJson("/api/v1/collaborators?role=MECHANIC").andExpect(jsonPath("$.totalElements").value(2));
+    }
+
+    @Test
+    void searchIgnoresAccentsAndCase() throws Exception {
+        // "oleo" encontra "Filtro de óleo" e "Óleo de motor 15W40"
+        getJson("/api/v1/products?search=OLEO").andExpect(jsonPath("$.totalElements").value(2));
+        getJson("/api/v1/products?search=lampada").andExpect(jsonPath("$.content[0].name").value("Lâmpada farol H7"));
+        getJson("/api/v1/collaborators?search=joao").andExpect(jsonPath("$.content[0].name").value("João Pereira"));
+        // o termo com acento também encontra o texto sem acento
+        getJson("/api/v1/vehicles?search=volkswágen").andExpect(jsonPath("$.totalElements").value(3));
+        // curingas continuam escapados
+        getJson("/api/v1/products?search=%25").andExpect(jsonPath("$.totalElements").value(0));
     }
 }

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
-import type { Page, ServiceOrderSummary } from '@/api/types';
-import { db } from './db';
+import type { Collaborator, Page, Product, ServiceOrderSummary, Supplier, Tire, TireDetails } from '@/api/types';
+import { db, makeTire } from './db';
 
 const API = '/api/v1';
 
@@ -18,6 +18,24 @@ function page<T>(items: T[], url: URL): Page<T> {
 
 const problem = (status: number, code: string, detail: string, errors?: { field: string; message: string }[]) =>
   HttpResponse.json({ status, code, detail, errors }, { status });
+
+type TireBody = { brand: string; width: number; aspectRatio: number; rim: number; acquisitionCost: number; recommendedPressurePsi: number };
+
+const dimension = (b: Pick<TireBody, 'width' | 'aspectRatio' | 'rim'>) => ({
+  width: b.width,
+  aspectRatio: b.aspectRatio,
+  rim: b.rim,
+  label: `${b.width}/${b.aspectRatio} R${b.rim}`,
+});
+
+/** Detalhe do pneu como a API devolve: vínculo atual (se estiver no diagrama de algum veículo) e histórico. */
+function tireDetails(tire: Tire): TireDetails {
+  const mounted = db.vehicles.flatMap((v) => v.positions.filter((s) => s.tire?.id === tire.id).map((s) => ({ v, s })))[0];
+  const currentMounting = mounted
+    ? { vehicleId: mounted.v.id, vehiclePlate: mounted.v.plate, positionCode: mounted.s.position.code, mountedAt: mounted.s.mountedAt!, unmountedAt: null }
+    : null;
+  return { tire, currentMounting, history: currentMounting ? [currentMounting] : [] };
+}
 
 export const handlers = [
   http.post(`${API}/auth/login`, async ({ request }) => {
@@ -78,7 +96,9 @@ export const handlers = [
     const width = url.searchParams.get('width');
     const aspectRatio = url.searchParams.get('aspectRatio');
     const rim = url.searchParams.get('rim');
+    const search = url.searchParams.get('search')?.toLowerCase();
     const matches = (t: (typeof db.tires)[number]) =>
+      (!search || t.fireNumber.toLowerCase().includes(search) || t.brand.toLowerCase().includes(search)) &&
       (!status || t.status === status) &&
       (!width || t.dimension.width === Number(width)) &&
       (!aspectRatio || t.dimension.aspectRatio === Number(aspectRatio)) &&
@@ -86,9 +106,88 @@ export const handlers = [
     return HttpResponse.json(page(db.tires.filter(matches), url));
   }),
 
+  http.get(`${API}/tires/:id`, ({ params }) => {
+    const tire = db.tires.find((t) => t.id === Number(params.id));
+    return tire ? HttpResponse.json(tireDetails(tire)) : problem(404, 'NOT_FOUND', 'Pneu não encontrado');
+  }),
+
+  http.post(`${API}/tires`, async ({ request }) => {
+    const body = (await request.json()) as TireBody & { fireNumber: string; currentPressurePsi: number | null };
+    const fireNumber = body.fireNumber.toUpperCase();
+    if (db.tires.some((t) => t.fireNumber === fireNumber)) {
+      return problem(409, 'TIRE_FIRE_NUMBER_TAKEN', `Já existe um pneu com o número de fogo ${fireNumber}`);
+    }
+    const tire: Tire = {
+      ...makeTire(Math.max(...db.tires.map((t) => t.id)) + 1, fireNumber, 'AVAILABLE', dimension(body)),
+      brand: body.brand,
+      acquisitionCost: body.acquisitionCost,
+      recommendedPressurePsi: body.recommendedPressurePsi,
+      currentPressurePsi: body.currentPressurePsi,
+    };
+    db.tires.push(tire);
+    return HttpResponse.json(tireDetails(tire), { status: 201 });
+  }),
+
+  http.put(`${API}/tires/:id`, async ({ params, request }) => {
+    const body = (await request.json()) as TireBody;
+    const tire = db.tires.find((t) => t.id === Number(params.id))!;
+    if (tire.status === 'IN_USE' && dimension(body).label !== tire.dimension.label) {
+      return problem(422, 'TIRE_DIMENSION_LOCKED', 'A medida de um pneu em uso não pode ser alterada');
+    }
+    Object.assign(tire, {
+      brand: body.brand,
+      dimension: dimension(body),
+      acquisitionCost: body.acquisitionCost,
+      recommendedPressurePsi: body.recommendedPressurePsi,
+    });
+    return HttpResponse.json(tireDetails(tire));
+  }),
+
+  http.patch(`${API}/tires/:id/pressure`, async ({ params, request }) => {
+    const { pressurePsi } = (await request.json()) as { pressurePsi: number };
+    const tire = db.tires.find((t) => t.id === Number(params.id))!;
+    tire.currentPressurePsi = pressurePsi;
+    tire.pressureMeasuredAt = new Date().toISOString();
+    return HttpResponse.json(tireDetails(tire));
+  }),
+
+  http.patch(`${API}/tires/:id/status`, async ({ params, request }) => {
+    const { status } = (await request.json()) as { status: Tire['status'] };
+    const tire = db.tires.find((t) => t.id === Number(params.id))!;
+    tire.status = status;
+    return HttpResponse.json(tireDetails(tire));
+  }),
+
   http.get(`${API}/collaborators`, ({ request }) => HttpResponse.json(page(db.collaborators, new URL(request.url)))),
   http.get(`${API}/suppliers`, ({ request }) => HttpResponse.json(page(db.suppliers, new URL(request.url)))),
   http.get(`${API}/products`, ({ request }) => HttpResponse.json(page(db.products, new URL(request.url)))),
+
+  http.post(`${API}/products`, async ({ request }) => {
+    const body = (await request.json()) as Omit<Product, 'id'>;
+    if (db.products.some((p) => p.name.toLowerCase() === body.name.trim().toLowerCase())) {
+      return problem(409, 'PRODUCT_NAME_TAKEN', 'Já existe um produto com esse nome');
+    }
+    const product = { ...body, id: db.products.length + 1 };
+    db.products.push(product);
+    return HttpResponse.json(product, { status: 201 });
+  }),
+
+  http.post(`${API}/suppliers`, async ({ request }) => {
+    const body = (await request.json()) as Omit<Supplier, 'id'>;
+    if (db.suppliers.some((s) => s.cnpj === body.cnpj)) {
+      return problem(409, 'SUPPLIER_CNPJ_TAKEN', 'Já existe um fornecedor com esse CNPJ');
+    }
+    const supplier = { ...body, id: db.suppliers.length + 1 };
+    db.suppliers.push(supplier);
+    return HttpResponse.json(supplier, { status: 201 });
+  }),
+
+  http.post(`${API}/collaborators`, async ({ request }) => {
+    const body = (await request.json()) as Omit<Collaborator, 'id'>;
+    const collaborator = { ...body, id: db.collaborators.length + 1 };
+    db.collaborators.push(collaborator);
+    return HttpResponse.json(collaborator, { status: 201 });
+  }),
   http.get(`${API}/service-types`, () => HttpResponse.json(db.serviceTypes)),
 
   http.get(`${API}/service-orders`, ({ request }) => {

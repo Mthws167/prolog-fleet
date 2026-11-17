@@ -1,26 +1,26 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { LoadingState } from '@/design-system';
 import { AppLayout } from '@/layout/AppLayout';
 import { RouteError } from '@/layout/RouteError';
 import { RequireAuth } from '@/features/auth/RequireAuth';
-
-// Divisão de código por rota: cada tela é carregada sob demanda.
-const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
-const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'));
-const VehiclesListPage = lazy(() => import('@/features/vehicles/VehiclesListPage'));
-const VehicleFormPage = lazy(() => import('@/features/vehicles/VehicleFormPage'));
-const VehicleDetailsPage = lazy(() => import('@/features/vehicles/VehicleDetailsPage'));
-const TiresListPage = lazy(() => import('@/features/tires/TiresListPage'));
-const TireFormPage = lazy(() => import('@/features/tires/TireFormPage'));
-const TireDetailsPage = lazy(() => import('@/features/tires/TireDetailsPage'));
-const ServiceOrdersListPage = lazy(() => import('@/features/service-orders/ServiceOrdersListPage'));
-const ServiceOrderCreatePage = lazy(() => import('@/features/service-orders/ServiceOrderCreatePage'));
-const ServiceOrderDetailsPage = lazy(() => import('@/features/service-orders/ServiceOrderDetailsPage'));
-const ProductsPage = lazy(() => import('@/features/catalog/ProductsPage'));
-const SuppliersPage = lazy(() => import('@/features/catalog/SuppliersPage'));
-const CollaboratorsPage = lazy(() => import('@/features/catalog/CollaboratorsPage'));
-const NotFoundPage = lazy(() => import('@/layout/NotFoundPage'));
+import {
+  CollaboratorsPage,
+  DashboardPage,
+  LoginPage,
+  NotFoundPage,
+  ProductsPage,
+  ServiceOrderCreatePage,
+  ServiceOrderDetailsPage,
+  ServiceOrdersListPage,
+  SuppliersPage,
+  TireDetailsPage,
+  TireFormPage,
+  TiresListPage,
+  VehicleDetailsPage,
+  VehicleFormPage,
+  VehiclesListPage,
+} from './pages';
 
 const page = (element: ReactNode) => <Suspense fallback={<LoadingState />}>{element}</Suspense>;
 

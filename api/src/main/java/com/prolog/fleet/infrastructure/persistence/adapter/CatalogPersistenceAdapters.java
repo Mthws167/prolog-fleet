@@ -42,7 +42,7 @@ final class CatalogPersistenceAdapters {
     private static <E> Specification<E> nameContains(String search) {
         return (root, query, cb) -> search == null || search.isBlank()
                 ? cb.conjunction()
-                : cb.like(cb.lower(root.get("name")), Paging.likePattern(search), Paging.ESCAPE);
+                : Paging.containsIgnoringAccents(cb, root.get("name"), search);
     }
 
     @Component
@@ -161,7 +161,7 @@ final class CatalogPersistenceAdapters {
                 }
                 String digits = search.replaceAll("\\D", "");
                 List<Predicate> predicates = new ArrayList<>();
-                predicates.add(cb.like(cb.lower(root.get("name")), Paging.likePattern(search), Paging.ESCAPE));
+                predicates.add(Paging.containsIgnoringAccents(cb, root.get("name"), search));
                 if (!digits.isEmpty()) {
                     predicates.add(cb.like(root.get("cnpj"), "%" + digits + "%"));
                 }

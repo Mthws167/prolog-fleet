@@ -34,7 +34,7 @@ class VehicleApiTest extends IntegrationTest {
 
         getJson("/api/v1/vehicles?status=INACTIVE").andExpect(jsonPath("$.content[0].plate").value("OLD1234"));
         getJson("/api/v1/vehicles?search=sprinter").andExpect(jsonPath("$.totalElements").value(1));
-        getJson("/api/v1/vehicles?sort=hack").andExpect(status().isUnprocessableEntity())
+        getJson("/api/v1/vehicles?sort=hack").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_SORT"));
         getJson("/api/v1/vehicles?size=500").andExpect(status().isBadRequest());
     }
