@@ -110,6 +110,7 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | E7 | Concluída | Playwright: 7 cenários (desktop + mobile) contra a API real |
 | E8 | Concluída | `docker compose up -d --build` sobe db, api e web saudáveis com o seed; E2E 7/7 contra a stack Docker (`E2E_BASE_URL=http://localhost:3000`). A CI repete o mesmo fluxo |
 | E9 | Concluída | README e harness |
+| E10 | Concluída | Client Flutter (`mobile/`): `flutter analyze` sem avisos, 21 testes, build Web no Docker (`:3001`) validado no Chrome e E2E no emulador Android contra a API real |
 
 ## 7. Mudanças de plano
 
@@ -122,3 +123,5 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | 2026-11-17 | Varredura de bugs: healthcheck do web (IPv6), bloqueio da OS ao alterar itens (ADR-022), senha do admin sincronizada com o ambiente, Dependabot sem saltos major de bibliotecas | Achados provados por teste, log da CI do GitHub ou reprodução |
 | 2026-11-17 | Validação manual no Chrome contra o Docker; correção do modal de resolução de item (formulário remontado por item) e cenário E2E reordenado para cobrir o caso | Bug encontrado na validação, reproduzido só no navegador real |
 | 2026-11-17 | Acabamento para a entrega: Node 24 LTS e actions atuais na CI/Docker, PRs do Dependabot triados, README com selo, capturas e tour, busca sem acento (ADR-023), erros no Swagger e `sort` inválido → 400, cabeçalhos numa fonte só (ADR-024), testes do client para pneus e cadastros | Avaliação das melhorias de maior impacto para quem avalia o repositório |
+| 2026-11-17 | Regra dos lados do eixo com a mesma quantidade de pneus e substituição de pneu (ADR-025); validação completa pelo Swagger e pelo Chrome, com códigos de 404 por recurso | Pedidos do solicitante |
+| 2026-11-17 | Client Flutter com todas as funcionalidades do React (ADR-026) | O diferencial "3 stacks" estava em aberto; pedido do solicitante |

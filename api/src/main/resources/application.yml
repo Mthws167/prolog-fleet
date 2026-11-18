@@ -52,7 +52,7 @@ app:
   security:
     jwt-secret: ${APP_JWT_SECRET:}
     token-ttl: ${APP_TOKEN_TTL:PT8H}
-    allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+    allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:3001}
     public-api-docs: ${APP_PUBLIC_API_DOCS:true}
     admin:
       username: ${APP_ADMIN_USERNAME:}

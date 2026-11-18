@@ -46,6 +46,8 @@ Trechos entre aspas são literais.
 | 21 | Respostas: "Um lado por vez", "Só substituir", "Mesma quantidade", "Completar o eixo 3" | Desvínculo bloqueado quando desbalanceia o eixo, endpoint e modal de substituição, seed completando o eixo 3 do QWE4F56 (ADR-025, regras P13 e P14). |
 | 22 | "realize teste no projeto integralmente para validar o projeto pelo chrome, seja swagger e pelo client" | As 32 operações executadas pelo próprio Swagger UI e todas as telas no Chrome contra o Docker. Achados: código de 404 derivado do nome em português (`VEÍCULO_NOT_FOUND`, `ORDEM DE SERVIÇO_NOT_FOUND`), tipo aparecendo como "Selecione" na edição do veículo, "Tentar novamente" em registro inexistente e um exemplo de busca falso no README. |
 | 23 | "Sim, corrigir" | Códigos `<RECURSO>_NOT_FOUND` estáveis, formulário reaplicado quando os tipos carregam (teste falha no código antigo), estado "não encontrado" com link de volta e exemplo de busca corrigido. |
+| 24 | Pediu uma projeção de como os avaliadores do teste veriam o projeto. | O ponto mais visível para os perfis Flutter era a ausência do client Flutter. |
+| 25 | "Adicione o projeto flutter com todas as funcionalidades presentes no projeto rect" e itens que faltavam no PDF de entrevista | O agente perguntou o que era decisão do candidato: atualizar o SDK global ("Atualizar o global"), alvos ("Android + iOS + Web") e arquitetura ("Riverpod + MVVM"). Resultado no ADR-026; validado com testes, Docker, Chrome e emulador Android. |
 
 ## 3. Princípios que o agente adotou a partir dos pedidos
 

@@ -31,7 +31,11 @@ Gestão de frota com **veículos**, **pneus** vinculados por posição no diagra
 
 ## Caminho escolhido
 
-**Java + React**: API REST em Java 21/Spring Boot e aplicação web em React + TypeScript consumindo **todos** os endpoints. A stack completa sobe com Docker Compose.
+**Java + React + Flutter**: API REST em Java 21/Spring Boot consumida por dois clients com as mesmas funcionalidades:
+- **React + TypeScript** (web, `web/`);
+- **Flutter** (Android, iOS e Web, `mobile/`), na mesma identidade visual.
+
+A stack completa (banco, API e os dois clients web) sobe com Docker Compose.
 
 ## Descrição do sistema e interpretação do domínio
 
@@ -96,8 +100,9 @@ Total: **32 operações**, todas consumidas pelo client (mapa em [`docs/architec
 |---|---|
 | API | Java 21, Spring Boot 4.1 (Spring Framework 7, Jackson 3), Spring Web MVC, Spring Data JPA (Specifications), Spring Security + OAuth2 Resource Server (JWT HS256), Bean Validation, Flyway, PostgreSQL 16, springdoc-openapi, JaCoCo |
 | Web | React 18, TypeScript (strict), Vite 6, React Router 7 (rotas lazy), TanStack Query, Zustand, React Hook Form + Zod 4, Axios, CSS Modules + design system próprio, lucide-react, fontes Prompt e Figtree self-hosted |
-| Testes | JUnit 5, Mockito, AssertJ, MockMvc, PostgreSQL embarcado (zonky), Vitest, Testing Library, MSW, Playwright |
-| Infra | Docker Compose (PostgreSQL + API + nginx servindo o SPA e fazendo proxy de `/api`), GitHub Actions, hooks git |
+| Mobile | Flutter 3.47 (Dart 3.13), Riverpod 3 (MVVM: providers de consulta + ViewModels de ação), go_router (mesmas rotas do React, filtros na URL), Dio, flutter_secure_storage, file_picker/file_saver, design system próprio com os mesmos tokens e fontes |
+| Testes | JUnit 5, Mockito, AssertJ, MockMvc, PostgreSQL embarcado (zonky), Vitest, Testing Library, MSW, Playwright, flutter_test (API em memória) e integration_test (emulador contra a API real) |
+| Infra | Docker Compose (PostgreSQL + API + dois nginx, um para cada client web, com proxy de `/api`), GitHub Actions, hooks git |
 
 - **API em arquitetura limpa** (`domain` puro → `application` → `infrastructure`/`web`), regras críticas duplicadas no banco (CHECK, índices únicos parciais), lock otimista e erros padronizados.
 - **Client** organizado por features, com design system fiel ao manual da Prolog (azul `#0439D3`, azul-marinho, destaque `#00EFFF`, padrões de chevrons e quadrados arredondados). Responsivo de 360px ao desktop: tabelas viram cartões, o menu vira gaveta e os modais viram bottom sheet.
@@ -117,7 +122,8 @@ docker compose up -d --build
 
 | Serviço | URL |
 |---|---|
-| Aplicação web | http://localhost:3000 |
+| Aplicação web (React) | http://localhost:3000 |
+| Aplicação Flutter (Web) | http://localhost:3001 |
 | Swagger UI | http://localhost:8080/swagger-ui.html |
 | PostgreSQL | `localhost:5432` (fleet/fleet) |
 
@@ -151,7 +157,15 @@ Esse comando sobe a API em `:8080` com um PostgreSQL real embarcado, migrations 
 cd web && npm ci && npm run dev
 ```
 
-Acesse http://localhost:5173 (o Vite faz proxy de `/api` para `:8080`). Para usar um PostgreSQL próprio, rode `mvn spring-boot:run` com as variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_JWT_SECRET`, `APP_ADMIN_USERNAME` e `APP_ADMIN_PASSWORD`.
+Acesse http://localhost:5173 (o Vite faz proxy de `/api` para `:8080`).
+
+**App Flutter no Android** (emulador, com a API do Docker ou da Opção 2 em `:8080`). Pré-requisito: Flutter 3.47.9.
+
+```bash
+cd mobile && flutter pub get && flutter run -d emulator-5554
+```
+
+No emulador, o app chama a API em `10.0.2.2:8080`. Em aparelho físico ou outro endereço, passe `--dart-define=API_BASE_URL=http://<ip>:8080/api/v1`. HTTP sem TLS só é aceito no build de desenvolvimento. O iOS está configurado, mas precisa de um Mac para compilar. Para usar um PostgreSQL próprio, rode `mvn spring-boot:run` com as variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_JWT_SECRET`, `APP_ADMIN_USERNAME` e `APP_ADMIN_PASSWORD`.
 
 ## Testes
 
@@ -160,9 +174,11 @@ Acesse http://localhost:5173 (o Vite faz proxy de `/api` para `:8080`). Para usa
 | API: unitários + integração | `cd api && mvn verify` | **106 testes**: 76 unitários (regras de domínio, casos de uso com Mockito, validação de arquivos) e 30 de integração (todos os endpoints via MockMvc contra PostgreSQL real com migrations + seed; segurança: 401, 429, CORS e headers; mensagens sempre em PT-BR; resoluções simultâneas da mesma OS; busca sem acento; erros documentados no OpenAPI). JaCoCo ≈ **94% instruções / 80% branches**, relatório em `api/target/site/jacoco/index.html` |
 | Web: componentes + integração | `cd web && npm test` (cobertura: `npm run test:coverage`) | **42 testes** (≈ 80% das linhas): design system (Button, Field, Modal, DataTable, Pagination, FileDropzone, Combobox com teclado/ARIA), diagrama de pneus e fluxos com API mockada via MSW (login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu com medida do eixo, desvínculo bloqueado quando desbalanceia o eixo e substituição de pneu, tipo exibido na edição do veículo, registro inexistente sem "tentar novamente", abertura e resolução de OS com fechamento automático, resolução de itens seguidos sem herdar dados; pneus: lista com filtros, cadastro com conflito de número de fogo, pressão, movimentação e medida travada em uso; cadastros: fornecedor com CNPJ inválido e duplicado, produto e colaborador) |
 | E2E | stack no ar e então `cd web && npx playwright install chromium && npm run e2e` (Docker: `E2E_BASE_URL=http://localhost:3000`) | **7 cenários** contra a API real, em desktop e Pixel 7: rotas protegidas; cadastro de veículo e pneu; placa duplicada; vincular/desvincular pelo diagrama; OS do início ao fechamento automático com anexo; validação de CNPJ; responsividade sem rolagem horizontal; menu em gaveta |
+| Mobile (Flutter): unitários + widgets | `cd mobile && flutter test` | **21 testes**: validações e regras do eixo espelhadas da API, formatação pt-BR, contrato de erro e política de nova tentativa; fluxos com a API em memória (login, vínculo com medida do eixo, desvínculo bloqueado e substituição, veículo/OS inexistente, tipo exibido na edição, resolução de itens com fechamento automático, CNPJ inválido, menu em gaveta no celular) |
+| Mobile (Flutter): E2E no emulador | stack no ar, emulador aberto e então `cd mobile && flutter test integration_test -d emulator-5554` | login, diagrama do veículo com a regra do eixo, listas de pneus e OS contra a API real |
 | Tudo (exceto E2E) | `./scripts/verify.sh` ou `scripts\verify.ps1` | — |
 
-A pipeline em `.github/workflows/ci.yml` roda as suítes da API e da web e, em seguida, sobe o `docker compose` e executa o E2E nele.
+A pipeline em `.github/workflows/ci.yml` roda as suítes da API, da web e do Flutter (análise, testes e build Web e Android) e, em seguida, sobe o `docker compose` e executa o E2E nele.
 
 ## IA e harness
 
@@ -170,7 +186,7 @@ O projeto foi construído com **Claude Code** em abordagem agentic:
 1. Leitura do enunciado e do manual de marca (cores extraídas do Figma).
 2. Spec escrita antes do código.
 3. Implementação por camadas, com testes e validação visual a cada etapa.
-4. Revisões pós-entrega pedidas pelo candidato, com as melhorias de prioridade alta implementadas e uma regra de negócio nova (medida única por eixo).
+4. Revisões pós-entrega pedidas pelo candidato: melhorias, duas regras de negócio novas (medida única por eixo e lados do eixo com a mesma quantidade de pneus), validações completas e o client Flutter.
 
 Os papéis estão separados em [`docs/ai-usage.md`](docs/ai-usage.md). O candidato definiu escopo e restrições, pediu revisões e decidiu o que implementar; o agente planejou, implementou, testou e documentou. O mesmo documento traz os pedidos do candidato em ordem, com trechos literais, os erros da IA e quem os detectou.
 

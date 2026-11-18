@@ -3,13 +3,15 @@
 ## 1. Visão de componentes
 
 ```
-Navegador ──HTTPS──► nginx (web) ──/api──► Spring Boot (api) ──JDBC──► PostgreSQL
-                      │ SPA estático                │
-                      └─ assets com hash            └─ volume de arquivos (uploads)
+Navegador ──HTTPS──► nginx (web, React) ───────/api──┐
+Navegador ──HTTPS──► nginx (mobile-web, Flutter) ─/api┤
+App Android/iOS (Flutter) ──HTTPS──────────────────────┴─► Spring Boot (api) ──JDBC──► PostgreSQL
+                                                              └─ volume de arquivos (uploads)
 ```
 
 - Em produção (Docker Compose) o navegador fala com **uma única origem** (`:3000`): o nginx serve o SPA e faz proxy de `/api/*` para a API. Não há CORS no fluxo normal; a API ainda restringe CORS a origens configuradas.
 - Em desenvolvimento o Vite faz o mesmo proxy (`/api` → `:8080`).
+- O client Flutter Web sobe em outro nginx (`:3001`) com o mesmo proxy. O app Android/iOS chama a API direto (no emulador, `10.0.2.2:8080`).
 
 ## 2. API — arquitetura limpa (hexagonal)
 
@@ -84,6 +86,22 @@ main.tsx → App (QueryClientProvider, ToastProvider, RouterProvider)
 - **Erros**: `ApiError` normaliza RFC 7807 → mensagens amigáveis; `QueryState` padroniza carregando/erro/vazio; `errorElement` nas rotas; 401 global → logout.
 - **Design system**: tokens CSS da identidade Prolog (azul `#0439D3`, azul-marinho `#042688`, destaque `#00EFFF`, Prompt + Figtree), componentes acessíveis.
 
+### Client Flutter (`mobile/`, ADR-026)
+
+```
+main.dart → ProviderScope (retry só rede/5xx) → MaterialApp.router (go_router, mesmas rotas do React)
+  └─ AppShell (barra lateral ≥ 1024 px, gaveta abaixo) → telas (features/*, views)
+       telas → providers de consulta (core/providers.dart) → FleetApi (Dio + token + 401 → sessão expirada)
+       telas → ViewModels de ação (features/*/…_view_model.dart) → API + invalidação das consultas
+       telas → design_system (AsyncView, DataList, SearchPickerField, modais) + core (format/labels/validation/axle_rules)
+```
+
+- **Estado do servidor**: `FutureProvider.family` com chave = parâmetros (filtros, página), invalidado pelos ViewModels após cada alteração.
+- **Estado de sessão**: `SessionController` (Notifier), guardado no Keychain/Keystore (`flutter_secure_storage`).
+- **Estado de tela compartilhável**: filtros e página na URL também no Flutter (go_router), inclusive na Web.
+- **Erros**: `ApiError` normaliza o RFC 7807; `AsyncView` padroniza carregando/erro/vazio/não encontrado; erros de campo da API vão para o formulário.
+- **Responsividade**: tabela vira cartões abaixo de 768 px; modais viram bottom sheet abaixo de 640 px.
+
 ## 5. Integração API ↔ client (todos os endpoints consumidos)
 
 | Endpoint | Tela |
@@ -107,3 +125,5 @@ main.tsx → App (QueryClientProvider, ToastProvider, RouterProvider)
 | Componente (web) | Vitest + Testing Library | Design system (Button, Field, Modal, DataTable, Pagination, FileDropzone, Combobox), TireDiagram |
 | Integração (web) | Vitest + MSW (API em memória) | Login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu, abertura e resolução de OS, pneus (cadastro, pressão, movimentação, medida travada) e cadastros de apoio |
 | E2E | Playwright (desktop + Pixel 7) contra stack real | Fluxos ponta a ponta e ausência de quebra/rolagem horizontal no celular |
+| Unitário + widget (Flutter) | flutter_test + API em memória (`test/support/fake_api.dart`) | Validações e regras do eixo, contrato de erro, fluxos de login, diagrama, substituição, OS, cadastros e layout no celular |
+| E2E (Flutter) | integration_test no emulador Android contra a stack real | Login, diagrama com a regra do eixo, listas de pneus e OS |

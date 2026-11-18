@@ -6,13 +6,14 @@
 
 ## 1. Visão geral
 
-Gestão de frota (desafio Prolog, caminho **Java + React**):
+Gestão de frota (desafio Prolog, caminho **Java + React**, com um segundo client em **Flutter**):
 
 | Stack | Pasta | Tecnologias |
 |---|---|---|
 | API REST | `api/` | Java 21, Spring Boot 4.1 (Spring 7, Jackson 3), Spring Data JPA, PostgreSQL 16, Flyway, Spring Security (JWT HS256), springdoc-openapi |
 | Client web | `web/` | React 18, TypeScript 5 (strict), Vite 6, React Router 7, TanStack Query 5, Zustand 5, React Hook Form + Zod 4, CSS Modules (design system próprio) |
-| Infra | raiz | Docker Compose (db + api + web/nginx), GitHub Actions |
+| Client mobile | `mobile/` | Flutter 3.47.9 (Dart 3.13), Riverpod 3 (MVVM), go_router, Dio; alvos Android, iOS e Web |
+| Infra | raiz | Docker Compose (db + api + web/nginx + mobile-web/nginx), GitHub Actions |
 
 Domínio: **veículos**, **pneus** (vinculados a posições do diagrama do tipo de veículo) e **Ordens de Serviço Avulsas** (itens, serviços, produtos do estoque, custos, anexos; fecha sozinha quando todos os itens são resolvidos). Detalhes em [`docs/domain.md`](docs/domain.md).
 
@@ -38,6 +39,14 @@ web/src/
   store/           Zustand (sessão)
   test/            MSW (handlers + banco em memória), helpers de render
 web/e2e/           Playwright (desktop + mobile) contra a stack real
+
+mobile/lib/
+  core/            api (Dio, modelos, endpoints, ApiError), providers de consulta (cache), sessão, format, labels, validation, axle_rules
+  design_system/   Tokens e componentes (mesma identidade do React): AsyncView, DataList, SearchPickerField, modais, campos
+  app/             Rotas (go_router, mesmas do React), AppShell (barra lateral/gaveta)
+  features/<ctx>/  Telas (views) + ViewModels de ação por contexto: auth, dashboard, vehicles, tires, service_orders, catalog
+mobile/test/       Unitários e fluxos de widget com a API em memória (support/fake_api.dart, papel do MSW)
+mobile/integration_test/  E2E no emulador contra a API real
 docs/              Harness: arquitetura, domínio, regras, spec, decisões, uso de IA, memória
 .agents/           Skills (procedimentos) e agentes especializados reutilizáveis
 ```
@@ -55,6 +64,9 @@ Mais detalhes: [`docs/architecture.md`](docs/architecture.md).
 | Client em dev (proxy `/api` → `:8080`) | `cd web && npm run dev` → `http://localhost:5173` |
 | Lint / tipos / testes / cobertura / build | `npm run lint` · `npm run typecheck` · `npm test` · `npm run test:coverage` · `npm run build` |
 | E2E (stack no ar) | `cd web && npx playwright install chromium && npm run e2e` (Docker: `E2E_BASE_URL=http://localhost:3000`; navegador local: `PW_CHANNEL=msedge` ou `chrome`) |
+| Flutter: dependências / análise / testes | `cd mobile && flutter pub get` · `flutter analyze` · `flutter test` |
+| Flutter no emulador Android (API em `10.0.2.2:8080`) | `cd mobile && flutter run -d emulator-5554` · E2E: `flutter test integration_test -d emulator-5554` |
+| Flutter Web no Docker | `docker compose up -d --build mobile-web` → `http://localhost:3001` |
 | Verificação completa | `./scripts/verify.sh` (ou `scripts\verify.ps1`) |
 | Hooks de qualidade | `git config core.hooksPath .githooks` |
 
@@ -77,6 +89,7 @@ Credenciais locais (somente avaliação): `admin` / `Prolog@2026` (definidas por
 - Respostas de erro de cada operação aparecem no Swagger automaticamente (`OpenApiConfig`, schema `Problem`); códigos novos entram na descrição do status correspondente.
 - Cabeçalhos de segurança: os de `/api/` vêm da API; os do SPA vêm de `web/security-headers.conf`, incluído em cada `location` do nginx que gera resposta própria (ADR-024).
 - Regras de eixo ficam no domínio e o client só as espelha para UX (`features/vehicles/axleDimension.ts`): mesma medida no eixo (ADR-021) e mesma quantidade de pneus em cada lado, aplicada no desvínculo; a troca num eixo completo é pela substituição (ADR-025).
+- Client Flutter: mesmas regras de UX do React. Consultas em providers (`core/providers.dart`, chave = parâmetros); alterações só pelos ViewModels de cada feature, que invalidam as consultas afetadas. Versões fixadas no `pubspec.yaml` (transitivas em `dependency_overrides`), publicadas há mais de duas semanas.
 - Lombok apenas em entidades JPA (`infrastructure/persistence/entity`).
 - Mensagens de validação sempre em PT-BR (`spring.web.locale=pt_BR` + `locale-resolver: fixed`); não dependa do `Accept-Language`.
 

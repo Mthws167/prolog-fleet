@@ -1,0 +1,57 @@
+name: prolog_fleet
+description: "Prolog Frota: client Flutter (Android, iOS e Web) que consome a mesma API do client React."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+  flutter: 3.47.9
+
+# Versões fixadas (publicadas há mais de duas semanas na data da escolha); o pubspec.lock é versionado.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  flutter_riverpod: 3.4.3
+  go_router: 18.1.2
+  dio: 5.11.1
+  intl: any
+  file_picker: 13.3.2
+  file_saver: 0.7.0
+  flutter_secure_storage: 11.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+# Dependências transitivas fixadas na versão mais nova com mais de duas semanas de publicação.
+dependency_overrides:
+  android_file_picker: 2.1.3
+  code_assets: 2.1.0
+  cupertino_ui: 1.1.6
+  file_picker_darwin: 2.4.2
+  file_picker_linux: 2.0.3
+  file_picker_platform_interface: 4.2.0
+  file_picker_web: 4.2.0
+  material_ui: 1.10.0
+  objective_c: 9.6.2
+  windows_file_picker: 2.0.1
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Prompt
+      fonts:
+        - asset: assets/fonts/Prompt-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Prompt-SemiBold.ttf
+          weight: 600
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Variable.ttf

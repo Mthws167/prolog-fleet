@@ -1,6 +1,6 @@
 # Regras de negócio (invariantes verificáveis)
 
-Cada regra indica **onde é garantida** (D = domínio, B = banco, C = replicada no client para UX) e **qual teste a verifica**.
+Cada regra indica **onde é garantida** (D = domínio, B = banco, C = replicada nos clients React e Flutter para UX) e **qual teste a verifica**.
 Origem: **T** = enunciado do teste; **I** = interpretação documentada em `decisions.md` (ADR-012); **S** = requisito definido pelo solicitante após a entrega (ADR-021).
 
 ## Veículo

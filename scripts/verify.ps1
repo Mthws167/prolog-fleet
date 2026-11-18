@@ -13,4 +13,14 @@ foreach ($script in 'lint', 'typecheck', 'test', 'build') {
 }
 Pop-Location
 
+if (Get-Command flutter -ErrorAction SilentlyContinue) {
+  Write-Host '==> Mobile (Flutter): analyze e testes'
+  Push-Location mobile
+  flutter analyze; if ($LASTEXITCODE -ne 0) { exit 1 }
+  flutter test; if ($LASTEXITCODE -ne 0) { exit 1 }
+  Pop-Location
+} else {
+  Write-Host '==> Mobile (Flutter): SDK não encontrado, etapa pulada (a CI roda)'
+}
+
 Write-Host 'OK: todas as verificações passaram'

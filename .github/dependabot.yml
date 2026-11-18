@@ -45,6 +45,21 @@ updates:
     schedule:
       interval: weekly
 
+  # Client Flutter: versões fixadas no pubspec (e transitivas em dependency_overrides); major exige migração manual.
+  - package-ecosystem: pub
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: /mobile
+    schedule:
+      interval: weekly
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

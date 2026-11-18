@@ -1,5 +1,6 @@
-# Stack completa: PostgreSQL + API (Spring Boot) + client (React/nginx).
-# Subir:  docker compose up -d --build   →  http://localhost:3000  (Swagger: http://localhost:8080/swagger-ui.html)
+# Stack completa: PostgreSQL + API (Spring Boot) + client React (nginx) + client Flutter Web (nginx).
+# Subir:  docker compose up -d --build   →  React: http://localhost:3000 · Flutter: http://localhost:3001
+#          (Swagger: http://localhost:8080/swagger-ui.html)
 # Os valores padrão abaixo são apenas para avaliação local; em outro ambiente defina-os em um arquivo .env.
 name: prolog-fleet
 
@@ -35,7 +36,7 @@ services:
       APP_TOKEN_TTL: ${APP_TOKEN_TTL:-PT8H}
       APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:-admin}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-Prolog@2026}
-      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:5173}
       APP_PUBLIC_API_DOCS: ${APP_PUBLIC_API_DOCS:-true}
       APP_LOGIN_MAX_ATTEMPTS: ${APP_LOGIN_MAX_ATTEMPTS:-10}
     ports:
@@ -50,6 +51,15 @@ services:
         condition: service_healthy
     ports:
       - "${WEB_PORT:-3000}:80"
+
+  # Mesmo app em Flutter (Web), consumindo a mesma API pela mesma origem (proxy /api no nginx).
+  mobile-web:
+    build: ./mobile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${MOBILE_WEB_PORT:-3001}:80"
 
 volumes:
   db-data:
