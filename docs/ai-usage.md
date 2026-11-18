@@ -48,6 +48,7 @@ Trechos entre aspas são literais.
 | 23 | "Sim, corrigir" | Códigos `<RECURSO>_NOT_FOUND` estáveis, formulário reaplicado quando os tipos carregam (teste falha no código antigo), estado "não encontrado" com link de volta e exemplo de busca corrigido. |
 | 24 | Pediu uma projeção de como os avaliadores do teste veriam o projeto. | O ponto mais visível para os perfis Flutter era a ausência do client Flutter. |
 | 25 | "Adicione o projeto flutter com todas as funcionalidades presentes no projeto rect" e itens que faltavam no PDF de entrevista | O agente perguntou o que era decisão do candidato: atualizar o SDK global ("Atualizar o global"), alvos ("Android + iOS + Web") e arquitetura ("Riverpod + MVVM"). Resultado no ADR-026; validado com testes, Docker, Chrome e emulador Android. |
+| 26 | "faça um teste E2E no projeto Flutter verificando todos os caminhos e validando se está de acordo com o escopo passado" | E2E em 5 blocos no emulador contra a API real. Achou dois bugs do app (seletor com busca: `setState` com Future e estouro de altura com o teclado aberto), corrigidos com testes que falham no código antigo. Os demais ajustes foram no próprio teste (teclado assíncrono no aparelho). |
 
 ## 3. Princípios que o agente adotou a partir dos pedidos
 

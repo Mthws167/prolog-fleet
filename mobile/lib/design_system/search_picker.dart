@@ -101,7 +101,9 @@ class _SearchListState<T> extends State<_SearchList<T>> {
 
   void _search(String text) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () => setState(() => _future = widget.fetch(text.trim())));
+    _debounce = Timer(const Duration(milliseconds: 300), () => setState(() {
+          _future = widget.fetch(text.trim());
+        }));
   }
 
   @override
@@ -123,10 +125,12 @@ class _SearchListState<T> extends State<_SearchList<T>> {
             child: FutureBuilder<PageResult<T>>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) return const Center(child: LoadingState(label: 'Buscando...'));
-                if (snapshot.hasError) return Center(child: ErrorState(message: ApiError.from(snapshot.error!).message));
+                // Com o teclado aberto sobra pouca altura: os estados rolam em vez de estourar o espaço.
+                Widget state(Widget child) => SingleChildScrollView(child: Center(child: child));
+                if (snapshot.connectionState != ConnectionState.done) return state(const LoadingState(label: 'Buscando...'));
+                if (snapshot.hasError) return state(ErrorState(message: ApiError.from(snapshot.error!).message));
                 final items = snapshot.data!.content;
-                if (items.isEmpty) return const Center(child: EmptyState(title: 'Nenhum resultado', description: 'Tente outro termo de busca.'));
+                if (items.isEmpty) return state(const EmptyState(title: 'Nenhum resultado', description: 'Tente outro termo de busca.'));
                 return ListView.separated(
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const Divider(),

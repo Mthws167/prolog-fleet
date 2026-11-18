@@ -151,6 +151,33 @@ void main() {
     });
   });
 
+  group('Seletores com busca', () {
+    testWidgets('buscar no seletor de veículo da OS não quebra (setState síncrono)', (tester) async {
+      await pumpApp(tester, api, location: '/ordens-servico/nova');
+      await tester.tap(find.text('Toque para buscar').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'abc');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('ABC1D23'), findsOneWidget);
+    });
+  });
+
+  group('Seletores com busca (teclado aberto)', () {
+    testWidgets('sem resultados e com o teclado aberto, a lista não estoura a altura', (tester) async {
+      await pumpApp(tester, api, location: '/ordens-servico/nova', size: const Size(360, 640));
+      await tester.tap(find.text('Toque para buscar').first);
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.enterText(find.byType(TextField).last, 'zzz-sem-resultado');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text('Nenhum resultado'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('Cadastros e layout', () {
     testWidgets('diagrama com rodado duplo cabe num celular pequeno (360 px)', (tester) async {
       await pumpApp(tester, api, location: '/veiculos/1', size: const Size(360, 740));

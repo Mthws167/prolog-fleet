@@ -96,7 +96,7 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
 
   Future<void> _upload() async {
     void reject(String message) => showToast(context, message, error: true);
-    final file = await pickFile(extensions: const ['jpg', 'jpeg', 'png', 'webp'], maxSizeMb: 5, onReject: reject);
+    final file = await pickFile(ref.read(fileGatewayProvider), extensions: const ['jpg', 'jpeg', 'png', 'webp'], maxSizeMb: 5, onReject: reject);
     if (file == null) return;
     setState(() => _busy = true);
     try {

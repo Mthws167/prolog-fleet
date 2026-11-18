@@ -4,7 +4,7 @@
 
 ## 1. Objetivo
 
-Entregar o desafio "Teste Prático | Full Stack | Pleno" no caminho **Java + React**:
+Entregar o desafio "Teste Prático | Full Stack | Pleno" no caminho **Java + React** (com um segundo client em Flutter, adicionado depois):
 
 - API REST em Java 21 / Spring Boot 4.1 (núcleo do projeto, ≥ 50% do esforço);
 - Client web em React + TypeScript consumindo **todos** os endpoints;
@@ -17,7 +17,7 @@ Requisitos adicionais definidos pelo solicitante (tratados como obrigatórios):
 | Opcionais Parte 1 | JPA, OpenAPI/Swagger, paginação + filtros + ordenação |
 | Opcionais Parte 2A | Gerenciamento de estado, design system próprio, validações no client |
 | Diferenciais | Harness robusto, testes avançados (E2E), endpoints extras de OS, Docker Compose completo (API + banco + client), validações no client |
-| Fora do escopo | Flutter (3ª stack) e design system Flutter |
+| Adicionado depois (ADR-026) | Client Flutter (Android, iOS e Web) com as mesmas funcionalidades do React; antes estava fora do escopo |
 | Extra | Segurança completa da API; dados mockados carregados automaticamente ao subir via Docker |
 
 ## 2. Escopo funcional
@@ -110,7 +110,7 @@ Todas as regras vivem na API; o client apenas replica validações de formato pa
 | E7 | Concluída | Playwright: 7 cenários (desktop + mobile) contra a API real |
 | E8 | Concluída | `docker compose up -d --build` sobe db, api e web saudáveis com o seed; E2E 7/7 contra a stack Docker (`E2E_BASE_URL=http://localhost:3000`). A CI repete o mesmo fluxo |
 | E9 | Concluída | README e harness |
-| E10 | Concluída | Client Flutter (`mobile/`): `flutter analyze` sem avisos, 21 testes, build Web no Docker (`:3001`) validado no Chrome e E2E no emulador Android contra a API real |
+| E10 | Concluída | Client Flutter (`mobile/`): `flutter analyze` sem avisos, 24 testes, build Web no Docker (`:3001`) validado no Chrome e E2E completo (5 blocos, todos os caminhos do client) no emulador Android contra a API real |
 
 ## 7. Mudanças de plano
 

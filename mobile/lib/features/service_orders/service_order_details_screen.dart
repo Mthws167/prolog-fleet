@@ -248,7 +248,7 @@ class _AttachmentsState extends ConsumerState<_Attachments> {
 
   Future<void> _upload() async {
     void reject(String message) => showToast(context, message, error: true);
-    final file = await pickFile(extensions: const ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'mp4', 'mov'], maxSizeMb: 25, onReject: reject);
+    final file = await pickFile(ref.read(fileGatewayProvider), extensions: const ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'mp4', 'mov'], maxSizeMb: 25, onReject: reject);
     if (file == null) return;
     setState(() => _busy = true);
     try {
@@ -264,7 +264,7 @@ class _AttachmentsState extends ConsumerState<_Attachments> {
   Future<void> _download(Attachment a) async {
     try {
       final bytes = await ref.read(serviceOrderViewModelProvider).download(widget.order.id, a.id);
-      await saveDownloadedFile(bytes, a.fileName);
+      await ref.read(fileGatewayProvider).save(bytes, a.fileName);
       if (mounted) showToast(context, 'Arquivo ${a.fileName} salvo.');
     } catch (e) {
       if (mounted) showToast(context, ApiError.from(e).message, error: true);

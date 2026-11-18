@@ -126,4 +126,4 @@ main.dart → ProviderScope (retry só rede/5xx) → MaterialApp.router (go_rout
 | Integração (web) | Vitest + MSW (API em memória) | Login, sessão expirada, listagem/filtro/erro, validação de formulários, vínculo de pneu, abertura e resolução de OS, pneus (cadastro, pressão, movimentação, medida travada) e cadastros de apoio |
 | E2E | Playwright (desktop + Pixel 7) contra stack real | Fluxos ponta a ponta e ausência de quebra/rolagem horizontal no celular |
 | Unitário + widget (Flutter) | flutter_test + API em memória (`test/support/fake_api.dart`) | Validações e regras do eixo, contrato de erro, fluxos de login, diagrama, substituição, OS, cadastros e layout no celular |
-| E2E (Flutter) | integration_test no emulador Android contra a stack real | Login, diagrama com a regra do eixo, listas de pneus e OS |
+| E2E (Flutter) | integration_test no emulador Android contra a stack real | Todos os caminhos do client em 5 blocos (autenticação, cadastros, pneus, veículos/diagrama, OS); arquivos pelo `fileGatewayProvider` substituído no teste |
